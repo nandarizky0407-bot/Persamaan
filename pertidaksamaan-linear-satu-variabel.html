@@ -1,0 +1,1568 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pertidaksamaan Linear Satu Variabel — Presentasi Interaktif</title>
+<style>
+:root{
+  --pri:#4f46e5; --pri2:#7c3aed; --acc:#f59e0b; --ok:#10b981; --bad:#ef4444;
+  --ink:#0f172a; --mut:#64748b; --line:#e2e8f0;
+  --bg1:#eef2ff; --bg2:#f8fafc; --bg3:#fdf4ff;
+  --rad:18px; --shadow:0 10px 30px rgba(2,6,23,.08);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:'Segoe UI',system-ui,-apple-system,Roboto,'Helvetica Neue',Arial,sans-serif;
+  color:var(--ink);background:linear-gradient(160deg,var(--bg1) 0%,var(--bg2) 45%,var(--bg3) 100%);
+  line-height:1.6;-webkit-text-size-adjust:100%;
+}
+.app{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+
+/* ===== progress + topbar ===== */
+.progress{position:fixed;top:0;left:0;right:0;height:4px;background:#e0e7ff;z-index:50}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--pri),var(--pri2),var(--acc));transition:width .3s}
+.topbar{display:flex;align-items:center;gap:10px;padding:10px clamp(12px,3vw,24px);background:rgba(255,255,255,.82);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);z-index:5}
+.brand{font-weight:800;color:var(--pri);font-size:.95rem;white-space:nowrap}
+.spacer{flex:1}
+.counter{font-variant-numeric:tabular-nums;color:var(--mut);font-weight:600;font-size:.9rem}
+.iconbtn{border:1px solid var(--line);background:#fff;border-radius:10px;min-width:38px;height:38px;font-size:1.05rem;cursor:pointer;color:var(--ink);display:inline-flex;align-items:center;justify-content:center;transition:.15s}
+.iconbtn:hover{border-color:var(--pri);color:var(--pri)}
+
+/* ===== deck & slide ===== */
+.deck{flex:1;position:relative;overflow:hidden}
+.slide{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;padding:clamp(18px,4vw,44px) clamp(16px,4vw,48px) clamp(96px,13vh,130px);opacity:0;transform:translateX(26px) scale(.99);transition:opacity .35s ease,transform .35s ease;pointer-events:none;visibility:hidden}
+.slide.active{opacity:1;transform:none;pointer-events:auto;visibility:visible}
+.wrap{max-width:1060px;margin:0 auto}
+.eyebrow{display:inline-block;background:linear-gradient(135deg,var(--pri),var(--pri2));color:#fff;font-weight:700;font-size:clamp(.72rem,1.8vw,.85rem);letter-spacing:.08em;text-transform:uppercase;padding:6px 14px;border-radius:999px;margin-bottom:12px}
+h2.title{font-size:clamp(1.45rem,3.6vw,2.1rem);line-height:1.25;margin-bottom:6px}
+.lead{color:var(--mut);font-size:clamp(.95rem,2.4vw,1.05rem);margin-bottom:18px;max-width:70ch}
+
+/* ===== cards & grids ===== */
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--rad);box-shadow:var(--shadow);padding:clamp(14px,2.6vw,22px)}
+.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.gap{gap:14px}
+.mt{margin-top:16px}
+.mb{margin-bottom:16px}
+.note{border-left:5px solid var(--acc);background:#fffbeb;border-radius:12px;padding:12px 16px;font-size:.93rem}
+.note.blue{border-left-color:var(--pri);background:#eef2ff}
+.note.green{border-left-color:var(--ok);background:#ecfdf5}
+.note.red{border-left-color:var(--bad);background:#fef2f2}
+.chip{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-weight:600;font-size:.86rem;box-shadow:0 2px 8px rgba(2,6,23,.05)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+
+/* ===== buttons ===== */
+.btn{cursor:pointer;border:0;border-radius:12px;padding:11px 20px;font-weight:700;font-size:clamp(.9rem,2vw,1rem);transition:.18s;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-family:inherit;line-height:1.3}
+.btn.primary{background:linear-gradient(135deg,var(--pri),var(--pri2));color:#fff;box-shadow:0 6px 16px rgba(79,70,229,.35)}
+.btn.primary:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(79,70,229,.42)}
+.btn.ghost{background:#eef2ff;color:var(--pri)}
+.btn.ghost:hover{background:#e0e7ff}
+.btn.warn{background:#fef3c7;color:#92400e}
+.btn.danger{background:var(--bad);color:#fff}
+.btn.small{padding:8px 14px;font-size:.87rem;border-radius:10px}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
+.btn.big{padding:14px 28px;font-size:1.05rem}
+
+/* ===== navbar bawah ===== */
+.navbar{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px clamp(12px,3vw,24px) max(10px,env(safe-area-inset-bottom));background:rgba(255,255,255,.85);backdrop-filter:blur(8px);border-top:1px solid var(--line);z-index:5}
+.navtitle{color:var(--mut);font-weight:600;font-size:.88rem;text-align:center;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* ===== overlay & menu ===== */
+.overlay{position:fixed;inset:0;background:rgba(15,23,42,.55);backdrop-filter:blur(4px);z-index:60;display:flex;align-items:center;justify-content:center;padding:16px}
+.overlay.hidden,.hidden{display:none!important}
+.overlay-card{background:#fff;border-radius:20px;max-width:520px;width:100%;max-height:86vh;overflow-y:auto;box-shadow:0 24px 60px rgba(2,6,23,.35);padding:18px}
+.overlay-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;font-size:1.05rem}
+.menu-list{display:flex;flex-direction:column;gap:6px}
+.menu-item{display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:12px;cursor:pointer;border:1px solid transparent;background:none;text-align:left;font-family:inherit;font-size:.93rem;font-weight:600;color:var(--ink);width:100%;transition:.15s}
+.menu-item:hover{background:#f1f5f9}
+.menu-item.cur{background:#eef2ff;border-color:#c7d2fe;color:var(--pri)}
+.menu-num{width:30px;height:30px;border-radius:9px;background:#f1f5f9;display:inline-flex;align-items:center;justify-content:center;font-size:.78rem;font-weight:800;color:var(--mut);flex-shrink:0}
+.menu-item.cur .menu-num{background:var(--pri);color:#fff}
+
+/* ===== modal ===== */
+.modal-card{background:#fff;border-radius:20px;max-width:420px;width:100%;padding:22px;text-align:center;box-shadow:0 24px 60px rgba(2,6,23,.35)}
+.modal-card p{margin-bottom:16px;font-weight:600}
+.modal-btns{display:flex;gap:10px;justify-content:center}
+
+/* ===== toast ===== */
+.toastwrap{position:fixed;bottom:76px;left:50%;transform:translateX(-50%);z-index:70;display:flex;flex-direction:column;gap:8px;align-items:center;width:max-content;max-width:92vw}
+.toast{background:#0f172a;color:#fff;padding:10px 18px;border-radius:12px;font-size:.9rem;font-weight:600;box-shadow:0 10px 30px rgba(2,6,23,.3);animation:toastIn .25s ease;max-width:92vw;text-align:center}
+@keyframes toastIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* ===== cover ===== */
+.cover{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;position:relative}
+.cover-badge{background:linear-gradient(135deg,var(--pri),var(--pri2));color:#fff;font-weight:700;padding:8px 18px;border-radius:999px;font-size:clamp(.8rem,2vw,.95rem);letter-spacing:.04em;box-shadow:0 8px 20px rgba(79,70,229,.3)}
+.cover h1{font-size:clamp(2.1rem,7.5vw,3.8rem);line-height:1.15;margin:18px 0 10px;background:linear-gradient(120deg,var(--pri),var(--pri2) 55%,var(--acc));-webkit-background-clip:text;background-clip:text;color:transparent}
+.cover .sub{color:var(--mut);font-size:clamp(1rem,2.6vw,1.2rem);max-width:44ch;margin:0 auto 22px}
+.float{position:absolute;font-weight:800;color:#c7d2fe;user-select:none;pointer-events:none;animation:floaty 7s ease-in-out infinite alternate;z-index:-1}
+@keyframes floaty{from{transform:translateY(-12px) rotate(-6deg)}to{transform:translateY(14px) rotate(6deg)}}
+
+/* ===== math ===== */
+.math{font-family:'Cambria Math',Georgia,'Times New Roman',serif;background:#f8faff;border:1px solid #dbe4ff;border-radius:14px;padding:14px 16px;font-size:clamp(1.02rem,2.6vw,1.18rem);line-height:2;overflow-x:auto}
+.eqstep{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 16px;padding:2px 0}
+.eqnote{font-family:'Segoe UI',system-ui,sans-serif;font-size:.8rem;color:var(--mut)}
+.eqresult{background:#ecfdf5;border-radius:8px;padding:1px 10px;display:inline-block}
+.fr{display:inline-flex;flex-direction:column;text-align:center;vertical-align:middle;line-height:1.2;margin:0 .18em;font-size:.92em}
+.fr .frt{border-bottom:1.7px solid currentColor;padding:0 .3em}
+.fr .frb{padding:0 .3em}
+var{font-style:italic;font-family:inherit}
+.answerbox{background:linear-gradient(135deg,#ecfdf5,#eef2ff);border:1.5px solid #a7f3d0;border-radius:12px;padding:10px 16px;font-weight:700;margin-top:8px}
+
+/* ===== reveal details ===== */
+details.sol{background:#fff;border:1.5px dashed #c7d2fe;border-radius:14px;margin-top:12px;overflow:hidden}
+details.sol summary{cursor:pointer;padding:12px 16px;font-weight:700;color:var(--pri);list-style:none;font-size:.92rem}
+details.sol summary::-webkit-details-marker{display:none}
+details.sol summary::before{content:'▸ ';font-size:1.05em}
+details.sol[open] summary::before{content:'▾ '}
+details.sol .solbody{padding:0 16px 14px}
+
+/* ===== latihan ===== */
+.ex{background:#fff;border:1.5px solid var(--line);border-radius:var(--rad);box-shadow:var(--shadow);padding:clamp(14px,2.6vw,20px);margin-bottom:16px}
+.ex.solved{border-color:var(--ok)}
+.ex-head{display:flex;gap:12px;align-items:flex-start;margin-bottom:10px}
+.ex-num{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--pri),var(--pri2));color:#fff;font-weight:800;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;font-size:.95rem}
+.ex-q{font-weight:600;font-size:clamp(.95rem,2.4vw,1.03rem);padding-top:3px}
+.opts{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.opt{text-align:left;background:#fff;border:2px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;font-size:.95rem;transition:.15s;font-family:inherit;line-height:1.5;color:var(--ink)}
+.opt:hover{border-color:var(--pri)}
+.opt.sel{border-color:var(--pri);background:#eef2ff;font-weight:600}
+.opt.correct{border-color:var(--ok);background:#ecfdf5;font-weight:700}
+.opt.wrong{border-color:var(--bad);background:#fef2f2}
+.ex-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.ans-input{width:100%;max-width:320px;border:2px solid var(--line);border-radius:12px;padding:12px 14px;font-size:1.05rem;font-family:inherit;outline:none;transition:.15s}
+.ans-input:focus{border-color:var(--pri)}
+.feedback{margin-top:12px;padding:12px 16px;border-radius:12px;font-weight:700;display:none}
+.feedback.show{display:block}
+.feedback.ok{background:#ecfdf5;color:#065f46;border:1.5px solid #a7f3d0}
+.feedback.no{background:#fef2f2;color:#991b1b;border:1.5px solid #fecaca}
+.bahas{margin-top:12px;background:#f8faff;border:1px solid #dbe4ff;border-radius:12px;padding:14px 16px;display:none}
+.bahas.show{display:block}
+.bahas h4{color:var(--pri);margin-bottom:6px;font-size:.92rem}
+.bahas p,.bahas li{font-size:.92rem}
+.bahas ol,.bahas ul{margin:4px 0 0 20px}
+.solvedbadge{display:inline-flex;align-items:center;gap:6px;color:var(--ok);font-weight:800;font-size:.85rem}
+.solvedcount{color:var(--mut);font-weight:700;font-size:.9rem}
+
+/* ===== kuis ===== */
+.quiz-top{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:14px}
+.timer{font-variant-numeric:tabular-nums;font-weight:800;background:#0f172a;color:#fff;padding:9px 16px;border-radius:12px;font-size:1.05rem}
+.timer.low{background:var(--bad);animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+.quiz-top-btns{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto}
+.qtag{display:inline-block;background:#eef2ff;color:var(--pri);font-weight:700;font-size:.78rem;padding:5px 12px;border-radius:999px;text-transform:uppercase;letter-spacing:.05em}
+.qnum{color:var(--mut);font-weight:700;margin:8px 0 4px;font-size:.92rem}
+.qtext{font-size:clamp(1.05rem,2.8vw,1.25rem);font-weight:600;line-height:1.7;margin-bottom:14px}
+.qopts{margin-bottom:16px}
+.quiz-nav{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:6px;flex-wrap:wrap}
+details.qgridwrap{width:100%;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:4px 14px}
+details.qgridwrap summary{cursor:pointer;font-weight:700;color:var(--pri);font-size:.9rem;padding:8px 0;list-style:none}
+details.qgridwrap summary::-webkit-details-marker{display:none}
+details.qgridwrap summary::before{content:'🗺️ '}
+.qgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:8px;padding:4px 0 12px}
+.qd{aspect-ratio:1;border-radius:10px;border:2px solid var(--line);background:#fff;font-weight:700;cursor:pointer;font-family:inherit;font-size:.88rem;color:var(--ink);transition:.12s}
+.qd:hover{border-color:var(--pri)}
+.qd.ans{background:var(--pri);color:#fff;border-color:var(--pri)}
+.qd.cur{outline:3px solid var(--acc);outline-offset:1px}
+.qph{padding:60px 20px;text-align:center;color:var(--mut);font-weight:600}
+
+/* ===== hasil ===== */
+.scorewrap{display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:center;margin-bottom:18px}
+.scorecircle{width:clamp(120px,30vw,160px);height:clamp(120px,30vw,160px);border-radius:50%;display:flex;align-items:center;justify-content:center;flex-direction:column;color:#fff;font-weight:800;box-shadow:var(--shadow)}
+.scorecircle .big{font-size:clamp(1.9rem,6vw,2.6rem);line-height:1.1}
+.scorecircle .small{font-size:.8rem;opacity:.9}
+.statgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%;max-width:640px}
+.stat{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.stat b{display:block;font-size:clamp(1.15rem,3.4vw,1.5rem)}
+.stat span{color:var(--mut);font-size:.78rem;font-weight:600}
+.topicbar{margin:6px 0 12px}
+.topicbar .lbl{display:flex;justify-content:space-between;font-size:.85rem;font-weight:700;margin-bottom:4px}
+.bar{height:12px;background:#e2e8f0;border-radius:999px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--pri),var(--pri2));transition:width .6s}
+.rev{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:10px}
+.rev.good{border-left:5px solid var(--ok)}
+.rev.bad{border-left:5px solid var(--bad)}
+.rev.skip{border-left:5px solid #cbd5e1}
+.rev .rq{font-weight:700;font-size:.93rem;margin-bottom:6px}
+.rev .ra{font-size:.88rem}
+.rev .ra b.ok{color:var(--ok)} .rev .ra b.no{color:var(--bad)}
+.tagpill{display:inline-block;font-size:.72rem;font-weight:800;padding:3px 10px;border-radius:999px;text-transform:uppercase;letter-spacing:.04em}
+.tagpill.g{background:#ecfdf5;color:#065f46}.tagpill.r{background:#fef2f2;color:#991b1b}.tagpill.n{background:#f1f5f9;color:#475569}
+
+/* ===== tabel ===== */
+.tblwrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:#fff;box-shadow:var(--shadow)}
+table{border-collapse:collapse;width:100%;min-width:480px;font-size:.92rem}
+th,td{padding:10px 14px;border-bottom:1px solid #eef2f7;text-align:left;vertical-align:top}
+th{background:#eef2ff;color:var(--pri);font-weight:800;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+.okmark{color:var(--ok);font-weight:800}.nomark{color:var(--bad);font-weight:800}
+
+/* ===== refleksi ===== */
+.chk{display:flex;gap:12px;align-items:flex-start;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:13px 16px;margin-bottom:10px;cursor:pointer;transition:.15s;font-weight:600;font-size:.95rem}
+.chk:hover{border-color:var(--pri)}
+.chk input{width:20px;height:20px;accent-color:var(--pri);margin-top:2px;flex-shrink:0}
+.moods{display:flex;gap:10px;flex-wrap:wrap}
+.mood{border:2px solid var(--line);background:#fff;border-radius:14px;padding:10px 14px;cursor:pointer;font-family:inherit;font-size:.88rem;font-weight:600;color:var(--ink);transition:.15s}
+.mood.sel{border-color:var(--pri);background:#eef2ff}
+textarea{width:100%;min-height:110px;border:2px solid var(--line);border-radius:14px;padding:14px;font-family:inherit;font-size:.98rem;resize:vertical;outline:none}
+textarea:focus{border-color:var(--pri)}
+
+/* ===== penutup ===== */
+.thanks{min-height:70vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.thanks h2{font-size:clamp(2rem,7vw,3.4rem);background:linear-gradient(120deg,var(--pri),var(--acc));-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:8px}
+
+/* ===== garis bilangan interaktif ===== */
+.nlwrap{background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px 10px 4px;box-shadow:var(--shadow);overflow-x:auto}
+.nlwrap svg{display:block;min-width:560px;width:100%;height:auto}
+.nlbtns{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+.nlbtns .btn.sel{background:linear-gradient(135deg,var(--pri),var(--pri2));color:#fff;box-shadow:0 6px 16px rgba(79,70,229,.35)}
+.nlcaption{font-size:.92rem;color:var(--ink);font-weight:600;padding:6px 4px 10px}
+
+/* ===== responsive ===== */
+@media (max-width:900px){
+  .grid4{grid-template-columns:repeat(2,1fr)}
+  .grid3{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:640px){
+  .grid2,.grid3,.grid4{grid-template-columns:1fr}
+  .opts{grid-template-columns:1fr}
+  .statgrid{grid-template-columns:repeat(2,1fr)}
+  .quiz-top-btns{margin-left:0;width:100%}
+  .navbar .btn{padding:10px 14px;font-size:.86rem}
+  .brand span.brtext{display:none}
+  .float{display:none}
+  .counter.hide-narrow{display:none}
+}
+@media (min-width:641px){ .counter{display:inline} }
+</style>
+</head>
+<body>
+<div class="progress"><i id="progFill"></i></div>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">📏<span class="brtext"> PtsV Interaktif</span></div>
+    <button id="topTimer" class="timer hidden" type="button" title="Lanjutkan ke kuis">⏱ 20:00</button>
+    <div class="spacer"></div>
+    <span id="slideCounter" class="counter hide-narrow">1/20</span>
+    <button id="btnMenu" class="iconbtn" type="button" aria-label="Buka daftar slide">☰</button>
+  </header>
+  <main class="deck" id="deck">
+
+<!-- ============ SLIDE 1: COVER ============ -->
+<section class="slide" data-title="Cover">
+  <span class="float" style="top:8%;left:6%;font-size:clamp(2rem,6vw,4rem)">&lt;</span>
+  <span class="float" style="top:70%;left:10%;font-size:clamp(1.6rem,5vw,3rem);animation-delay:1s">≥</span>
+  <span class="float" style="top:15%;right:8%;font-size:clamp(1.8rem,5.5vw,3.4rem);animation-delay:.5s">x ≤ 5</span>
+  <span class="float" style="top:72%;right:12%;font-size:clamp(2rem,6vw,3.8rem);animation-delay:1.5s">&gt;</span>
+  <span class="float" style="top:44%;left:3%;font-size:clamp(1.4rem,4vw,2.6rem);animation-delay:2s">−2x &lt; 6</span>
+  <div class="wrap cover">
+    <span class="cover-badge">Matematika • Kelas VII SMP/MTs</span>
+    <h1>Pertidaksamaan<br>Linear Satu Variabel</h1>
+    <p class="sub">Menemukan <b>batas nilai</b>: dari simbol &lt; &gt; ≤ ≥ sampai level bos! 🚀 Lengkap dengan garis bilangan interaktif.</p>
+    <div class="chips" style="justify-content:center;margin-bottom:26px">
+      <span class="chip">📚 Materi lengkap bertahap</span>
+      <span class="chip">📊 Garis bilangan interaktif</span>
+      <span class="chip">✏️ 15 latihan terbimbing</span>
+      <span class="chip">🏆 Kuis 30 soal + timer</span>
+    </div>
+    <button class="btn primary big" id="btnStart" type="button">Mulai Belajar →</button>
+  </div>
+</section>
+
+<!-- ============ SLIDE 2: APERSEPSI ============ -->
+<section class="slide" data-title="Apersepsi">
+  <div class="wrap">
+    <span class="eyebrow">Apersepsi</span>
+    <h2 class="title">Hidup Penuh "Batas", Bukan Hanya "Nilai Tunggal" 🤔</h2>
+    <p class="lead">Coba renungkan dua situasi berikut. Diskusikan sebentar dengan teman sebangku (± 2 menit).</p>
+    <div class="grid2">
+      <div class="card">
+        <div style="font-size:2rem">🎢</div>
+        <h3>Situasi 1 — Batas tinggi</h3>
+        <p style="margin:8px 0">Untuk naik wahana, tinggi badan harus <b>minimal 120 cm</b>. Tika tingginya <var>t</var> cm. Siapa saja yang boleh naik?</p>
+        <details class="sol"><summary>Lihat ide penting</summary>
+          <div class="solbody">
+            <div class="math"><var>t</var> ≥ 120</div>
+            <p class="mt">Tika boleh naik jika tingginya 120, 121, 150, 165, ... — ada <b>banyak nilai yang memenuhi</b>! Kalau <var>t</var> = 115, dia belum boleh. Yang dicari bukan satu nilai, melainkan <b>batas</b> dan semua nilai di atasnya.</p>
+          </div>
+        </details>
+      </div>
+      <div class="card">
+        <div style="font-size:2rem">💰</div>
+        <h3>Situasi 2 — Batas uang</h3>
+        <p style="margin:8px 0">Kamu punya <b>Rp10.000</b>. Harga satu kue <b>Rp2.500</b>. Berapa banyak kue yang boleh dibeli?</p>
+        <details class="sol"><summary>Lihat ide penting</summary>
+          <div class="solbody">
+            <div class="math">2.500<var>k</var> ≤ 10.000 &nbsp;→&nbsp; <var>k</var> ≤ 4</div>
+            <p class="mt">Kalimat <b>2.500<var>k</var> ≤ 10.000</b> bukan lagi persamaan (tanda "="), melainkan <b>pertidaksamaan</b> — memakai simbol &lt;, &gt;, ≤, ≥. Inilah topik hari ini!</p>
+          </div>
+        </details>
+      </div>
+    </div>
+    <div class="note mt">💭 <b>Pertanyaan refleksi awal:</b> Ke mana lagi kamu menemukan "batas" dalam kehidupan? (Petunjuk: batas berat bagasi, kecepatan maksimal di jalan raya, nilai minimal untuk lulus, jatah internet harian...)</div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 3: TUJUAN PEMBELAJARAN ============ -->
+<section class="slide" data-title="Tujuan Pembelajaran">
+  <div class="wrap">
+    <span class="eyebrow">Tujuan Pembelajaran</span>
+    <h2 class="title">Setelah Belajar Hari Ini, Kamu Akan Mampu... 🎯</h2>
+    <p class="lead">Empat target yang akan kamu capai. Di akhir presentasi, kamu akan menilai dirimu sendiri!</p>
+    <div class="grid2">
+      <div class="card"><b>1️⃣ Menjelaskan konsep</b><p class="mt">Menjelaskan pengertian pertidaksamaan linear satu variabel (PtsV) serta arti simbol &lt;, &gt;, ≤, dan ≥.</p></div>
+      <div class="card"><b>2️⃣ Menggambar garis bilangan</b><p class="mt">Menyajikan himpunan penyelesaian pada garis bilangan (titik penuh / titik kosong dan arah bayangan).</p></div>
+      <div class="card"><b>3️⃣ Menyelesaikan pertidaksamaan</b><p class="mt">Menentukan HP dari PtsV — dari mudah hingga sangat sulit, termasuk saat arah simbol harus dibalik.</p></div>
+      <div class="card"><b>4️⃣ Membuat model</b><p class="mt">Membentuk model PtsV dari masalah cerita (minimal / maksimal) dan menyimpulkan jawabannya sesuai konteks.</p></div>
+    </div>
+    <div class="note blue mt">📖 <b>Kamus istilah:</b> <b>Pertidaksamaan</b> = kalimat dengan simbol &lt;, &gt;, ≤, ≥. <b>HP</b> = himpunan penyelesaian. <b>Batas</b> = nilai pada tepi penyelesaian. <b>Garis bilangan</b> = garis untuk menggambarkan semua nilai. <b>Balik arah</b> = simbol berubah (&lt; ⇄ &gt;) saat mengali/membagi bilangan negatif.</div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 4: APA ITU PTSV ============ -->
+<section class="slide" data-title="Apa itu PtsV?">
+  <div class="wrap">
+    <span class="eyebrow">Materi 1</span>
+    <h2 class="title">Apa Itu Pertidaksamaan Linear Satu Variabel? 🔍</h2>
+    <div class="card mb">
+      <p style="font-size:clamp(1rem,2.6vw,1.15rem)"><b>PtsV adalah kalimat terbuka</b> yang memuat simbol <b>&lt;, &gt;, ≤, atau ≥</b>, hanya memuat <b>satu variabel</b> dengan <b>pangkat tertinggi satu</b>.</p>
+      <div class="math mt" style="text-align:center"><b>Bentuk umum:</b>&nbsp; <var>a</var><var>x</var> + <var>b</var> &lt; <var>c</var>, &nbsp; <var>a</var><var>x</var> + <var>b</var> ≤ <var>c</var>, &nbsp; <var>a</var><var>x</var> + <var>b</var> &gt; <var>c</var>, &nbsp; <var>a</var><var>x</var> + <var>b</var> ≥ <var>c</var> &nbsp;(<var>a</var> ≠ 0)</div>
+      <div class="chips mt">
+        <span class="chip">🟣 <b>&lt;</b> kurang dari</span>
+        <span class="chip">🟣 <b>&gt;</b> lebih dari</span>
+        <span class="chip">🔵 <b>≤</b> kurang dari atau sama dengan</span>
+        <span class="chip">🔵 <b>≥</b> lebih dari atau sama dengan</span>
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="card" style="border-top:5px solid var(--ok)">
+        <h3>✅ Ini PtsV</h3>
+        <div class="math mt">2<var>x</var> + 5 &lt; 11</div><p class="eqnote" style="padding-left:4px">satu variabel, pangkat satu</p>
+        <div class="math">3(<var>y</var> − 2) ≥ 15</div><p class="eqnote" style="padding-left:4px">ada kurung, tetap linear satu variabel</p>
+        <div class="math">4<var>p</var> − 7 ≤ 2<var>p</var> + 1</div><p class="eqnote" style="padding-left:4px">variabel boleh di dua ruas — tetap satu variabel</p>
+      </div>
+      <div class="card" style="border-top:5px solid var(--bad)">
+        <h3>❌ Ini Bukan PtsV</h3>
+        <div class="math"><var>x</var>² + 4 &lt; 9</div><p class="eqnote" style="padding-left:4px">pangkat 2 → kuadrat, bukan linear</p>
+        <div class="math">2<var>a</var> + 3<var>b</var> &gt; 12</div><p class="eqnote" style="padding-left:4px">dua variabel (a dan b)</p>
+        <div class="math">6/<var>x</var> ≤ 2</div><p class="eqnote" style="padding-left:4px">variabel di penyebut → bukan linear</p>
+        <div class="math">3<var>x</var> + 2 = 11</div><p class="eqnote" style="padding-left:4px">memakai "=" → ini persamaan, bukan pertidaksamaan</p>
+      </div>
+    </div>
+    <div class="note mt">🧠 <b>Bedanya dengan persamaan:</b> persamaan (PLSV) memakai tanda "=" dan biasanya punya SATU penyelesaian. Pertidaksamaan (PtsV) memakai &lt; &gt; ≤ ≥ dan penyelesaiannya biasanya <b>banyak bilangan sekaligus</b> (interval).</div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 5: SIFAT OPERASI ============ -->
+<section class="slide" data-title="Sifat Operasi PtsV">
+  <div class="wrap">
+    <span class="eyebrow">Materi 2 — Bekal Paling Penting</span>
+    <h2 class="title">Sifat Operasi: Kapan Arah Berubah? ⚠️</h2>
+    <p class="lead">Menyelesaikan PtsV hampir sama dengan persamaan — TAPI ada satu aturan emas yang harus dihafal.</p>
+    <div class="grid4">
+      <div class="card" style="text-align:center"><div style="font-size:1.6rem">➕➖</div><b>Tambah / Kurangi</b><p style="font-size:.87rem;color:var(--mut)">Kedua ruas ditambah/dikurangi bilangan sama → <b>arah tetap</b>.</p></div>
+      <div class="card" style="text-align:center"><div style="font-size:1.6rem">✖️➗</div><b>Kali / Bagi Positif</b><p style="font-size:.87rem;color:var(--mut)">Kedua ruas dikali/dibagi bilangan <b>positif</b> → <b>arah tetap</b>.</p></div>
+      <div class="card" style="text-align:center;border:2.5px solid var(--bad);background:#fff5f5"><div style="font-size:1.6rem">🚨</div><b style="color:var(--bad)">Kali / Bagi Negatif</b><p style="font-size:.87rem;color:var(--mut)">Kedua ruas dikali/dibagi bilangan <b>negatif</b> → <b>ARAH BERBALIK!</b></p></div>
+      <div class="card" style="text-align:center"><div style="font-size:1.6rem">⇄</div><b>Berpindah Ruas</b><p style="font-size:.87rem;color:var(--mut)">Tanda suku berubah (+ ⇄ −), <b>arah tetap</b> — sama seperti persamaan.</p></div>
+    </div>
+    <div class="grid2 mt">
+      <div class="card">
+        <h3>🔬 Buktikan sendiri!</h3>
+        <div class="math mt">
+          <div class="eqstep"><span>2 &lt; 5</span><span class="eqnote">benar, karena 2 di kiri 5</span></div>
+          <div class="eqstep"><span>2 × (−1) = −2 &nbsp;dan&nbsp; 5 × (−1) = −5</span><span class="eqnote">kalikan kedua ruas dengan −1</span></div>
+          <div class="eqstep"><span>−2 &nbsp;&gt;&nbsp; −5</span><span class="eqnote">lihat garis bilangan: −2 ada di KANAN −5!</span></div>
+        </div>
+        <div class="note red mt">🚨 <b>Aturan emas:</b> kali/bagi dengan bilangan negatif → simbol &lt; menjadi &gt;, ≤ menjadi ≥, dan sebaliknya. INI kesalahan paling sering!</div>
+      </div>
+      <div class="card">
+        <h3>✅ Contoh arah tetap</h3>
+        <div class="math mt">
+          <div class="eqstep"><span>3 &lt; 7</span></div>
+          <div class="eqstep"><span>3 + 10 &lt; 7 + 10</span><span class="eqnote">ditambah sama → 13 &lt; 17 ✔ tetap</span></div>
+          <div class="eqstep"><span>3 × 2 &lt; 7 × 2</span><span class="eqnote">dikali positif → 6 &lt; 14 ✔ tetap</span></div>
+        </div>
+        <div class="note green mt">👍 Tambah, kurangi, kali, dan bagi dengan bilangan <b>positif</b> — semua aman, arah tidak berubah.</div>
+      </div>
+    </div>
+    <div class="note mt">💡 <b>Tips menghafal:</b> hanya ada SATU situasi yang membalik arah — saat kedua ruas dikali atau dibagi bilangan NEGATIF. Sisanya semua tetap!</div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 6: GARIS BILANGAN INTERAKTIF ============ -->
+<section class="slide" data-title="Garis Bilangan Interaktif">
+  <div class="wrap">
+    <span class="eyebrow">Materi 2 — Visualisasi</span>
+    <h2 class="title">HP pada Garis Bilangan 📊 (Klik Tombolnya!)</h2>
+    <p class="lead">Penyelesaian PtsV digambarkan sebagai <b>bayangan</b> pada garis bilangan. Perhatikan dua jenis titik di batas:</p>
+    <div class="grid2 mb">
+      <div class="card" style="text-align:center"><div style="font-size:1.8rem;color:var(--acc)">⬤</div><b>Titik PENUH</b><p style="font-size:.9rem;color:var(--mut)">Untuk simbol <b>≤ dan ≥</b> — nilai batas <b>ikut</b> menjadi penyelesaian.</p></div>
+      <div class="card" style="text-align:center"><div style="font-size:1.8rem;color:var(--acc)">⭕</div><b>Titik KOSONG</b><p style="font-size:.9rem;color:var(--mut)">Untuk simbol <b>&lt; dan &gt;</b> — nilai batas <b>tidak ikut</b>.</p></div>
+    </div>
+    <div class="card">
+      <div class="nlbtns" id="nlBtns"></div>
+      <div class="nlwrap">
+        <svg id="nlSvg" viewBox="0 0 560 118" aria-label="Garis bilangan">
+          <defs>
+            <marker id="nlArrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto" markerUnits="strokeWidth">
+              <path d="M0,0 L0,6 L8,3 z" fill="#4f46e5"></path>
+            </marker>
+          </defs>
+          <line x1="15" y1="55" x2="545" y2="55" stroke="#cbd5e1" stroke-width="3"></line>
+          <g id="nlTicks"></g>
+          <line id="nlRay" x1="380" y1="55" x2="545" y2="55" stroke="#4f46e5" stroke-width="7" marker-end="url(#nlArrow)" opacity="0.9"></line>
+          <circle id="nlDot" cx="380" cy="55" r="9" fill="#fff" stroke="#d97706" stroke-width="4"></circle>
+        </svg>
+      </div>
+      <div class="nlcaption" id="nlCaption"></div>
+    </div>
+    <div class="note mt">🎯 <b>Cara membaca:</b> bayangan ungu = semua penyelesaian. Titik oranye = batasnya. Penuh artinya batas ikut, kosong artinya tidak. Semua bilangan pada bayangan (termasuk pecahan & negatif!) adalah penyelesaian.</div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 7: LEVEL 1 MUDAH ============ -->
+<section class="slide" data-title="Lv 1 — Soal Mudah">
+  <div class="wrap">
+    <span class="eyebrow">Menyelesaikan PtsV</span>
+    <h2 class="title">Level 1 — Pemanasan 💪 (Mudah)</h2>
+    <p class="lead">Variabel sendirian di satu ruas. Hanya menambah/mengurangi → <b>arah tetap</b>.</p>
+    <div class="grid2">
+      <div class="card">
+        <h3>Contoh 1</h3>
+        <div class="math mt">
+          <div class="eqstep"><span><var>x</var> + 3 &lt; 8</span><span class="eqnote">pertidaksamaan awal</span></div>
+          <div class="eqstep"><span><var>x</var> &lt; 8 − 3</span><span class="eqnote">+3 pindah ruas → −3 (arah tetap)</span></div>
+          <div class="eqstep eqresult"><span><var>x</var> &lt; 5</span><span class="eqnote">HP = {x | x &lt; 5}</span></div>
+        </div>
+        <div class="note green mt">✅ Cek x = 4: 4 + 3 = 7 &lt; 8 ✔ &nbsp;|&nbsp; ❌ x = 5: 5 + 3 = 8 &lt; 8 ✗ (batas 5 tidak ikut → titik kosong)</div>
+      </div>
+      <div class="card">
+        <h3>Contoh 2</h3>
+        <div class="math mt">
+          <div class="eqstep"><span><var>y</var> − 2 ≥ 6</span></div>
+          <div class="eqstep"><span><var>y</var> ≥ 6 + 2</span><span class="eqnote">−2 pindah ruas → +2 (arah tetap)</span></div>
+          <div class="eqstep eqresult"><span><var>y</var> ≥ 8</span><span class="eqnote">HP = {y | y ≥ 8}</span></div>
+        </div>
+        <div class="note green mt">✅ Cek y = 8: 8 − 2 = 6 ≥ 6 ✔ (batas 8 ikut → titik penuh)</div>
+      </div>
+    </div>
+    <div class="note mt">💡 <b>Bedanya dengan persamaan:</b> setelah dapat jawaban, tanyakan "batasnya ikut atau tidak?" Simbol tanpa "sama dengan" (&lt; &gt;) → titik kosong; dengan "sama dengan" (≤ ≥) → titik penuh.</div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 8: LEVEL 2 SEDANG ============ -->
+<section class="slide" data-title="Lv 2 — Soal Sedang">
+  <div class="wrap">
+    <span class="eyebrow">Menyelesaikan PtsV</span>
+    <h2 class="title">Level 2 — Naik Kelas 🙂 (Sedang)</h2>
+    <p class="lead">Sekarang ada perkalian dan pembagian. Koefisiennya <b>positif</b>, jadi arah simbol <b>tidak berubah</b>.</p>
+    <div class="grid2">
+      <div class="card">
+        <h3>Contoh 1 — dibagi positif</h3>
+        <div class="math mt">
+          <div class="eqstep"><span>2<var>x</var> ≤ 10</span></div>
+          <div class="eqstep"><span><var>x</var> ≤ 10 ÷ 2</span><span class="eqnote">kedua ruas dibagi 2 (positif → tetap)</span></div>
+          <div class="eqstep eqresult"><span><var>x</var> ≤ 5</span></div>
+        </div>
+        <div class="note green mt">✅ Cek x = 5: 2(5) = 10 ≤ 10 ✔ (batas ikut)</div>
+      </div>
+      <div class="card">
+        <h3>Contoh 2 — dua langkah</h3>
+        <div class="math mt">
+          <div class="eqstep"><span>3<var>x</var> + 2 &gt; 11</span></div>
+          <div class="eqstep"><span>3<var>x</var> &gt; 11 − 2</span><span class="eqnote">+2 pindah ruas (arah tetap)</span></div>
+          <div class="eqstep"><span>3<var>x</var> &gt; 9</span></div>
+          <div class="eqstep eqresult"><span><var>x</var> &gt; 3</span><span class="eqnote">dibagi 3 (positif → tetap)</span></div>
+        </div>
+        <div class="note green mt">✅ Cek x = 4: 3(4) + 2 = 14 &gt; 11 ✔ &nbsp;|&nbsp; ❌ x = 3: 11 &gt; 11 ✗ (titik kosong)</div>
+      </div>
+    </div>
+    <div class="card mt">
+      <h3>Contoh 3 — variabel sebagai pembilang</h3>
+      <div class="math mt">
+        <div class="eqstep"><span class="fr"><span class="frt"><var>x</var></span><span class="frb">4</span></span> &lt; 2<span class="eqnote">x dibagi 4</span></div>
+        <div class="eqstep"><span class="fr"><span class="frt"><var>x</var></span><span class="frb">4</span></span> × 4 &lt; 2 × 4<span class="eqnote">kedua ruas dikali 4 (positif → tetap)</span></div>
+        <div class="eqstep eqresult"><span><var>x</var> &lt; 8</span></div>
+      </div>
+      <div class="note green mt">✅ Cek x = 7: 7/4 = 1,75 &lt; 2 ✔</div>
+    </div>
+    <div class="note mt">⚠️ <b>Selalu tanya dulu:</b> "berapa koefisien variabelku? positif atau negatif?" Kalau positif — tenang, arah tetap. Kalau negatif — WAJIB balik (slide berikutnya)!</div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 9: LEVEL 3 SULIT ============ -->
+<section class="slide" data-title="Lv 3 — Soal Sulit">
+  <div class="wrap">
+    <span class="eyebrow">Menyelesaikan PtsV</span>
+    <h2 class="title">Level 3 — Sulit 😤 (Dua Ruas, Kurung &amp; Koefisien Negatif)</h2>
+    <p class="lead">Kumpulkan variabel di satu ruas seperti persamaan. Hati-hati jika variabel berakhir dengan koefisien negatif!</p>
+    <div class="grid2">
+      <div class="card">
+        <h3>Contoh 1</h3>
+        <div class="math mt">
+          <div class="eqstep"><span>5<var>x</var> − 3 &gt; 2<var>x</var> + 9</span></div>
+          <div class="eqstep"><span>5<var>x</var> − 2<var>x</var> &gt; 9 + 3</span><span class="eqnote">variabel ke kiri, angka ke kanan</span></div>
+          <div class="eqstep"><span>3<var>x</var> &gt; 12</span></div>
+          <div class="eqstep eqresult"><span><var>x</var> &gt; 4</span><span class="eqnote">dibagi 3 (positif → tetap)</span></div>
+        </div>
+        <div class="note green mt">✅ Cek x = 5: 22 &gt; 19 ✔ &nbsp;|&nbsp; ❌ x = 4: 17 &gt; 17 ✗</div>
+      </div>
+      <div class="card">
+        <h3>Contoh 2 — koefisien −1</h3>
+        <div class="math mt">
+          <div class="eqstep"><span>2(<var>x</var> − 3) ≤ 3<var>x</var> − 8</span></div>
+          <div class="eqstep"><span>2<var>x</var> − 6 ≤ 3<var>x</var> − 8</span><span class="eqnote">distributif</span></div>
+          <div class="eqstep"><span>−<var>x</var> ≤ −2</span><span class="eqnote">2x − 3x ≤ −8 + 6</span></div>
+          <div class="eqstep eqresult"><span><var>x</var> ≥ 2</span><span class="eqnote">🚨 kali (−1) → arah BERBALIK!</span></div>
+        </div>
+        <div class="note green mt">✅ Cek x = 2: −2 ≤ −2 ✔ &nbsp;|&nbsp; ❌ x = 1: −2 ≤ −5 ✗</div>
+      </div>
+    </div>
+    <div class="card mt">
+      <h3>Contoh 3 — koefisien −2</h3>
+      <div class="math mt">
+        <div class="eqstep"><span>4 − 2<var>x</var> ≥ 6</span></div>
+        <div class="eqstep"><span>−2<var>x</var> ≥ 6 − 4</span><span class="eqnote">4 pindah ruas → −4</span></div>
+        <div class="eqstep"><span>−2<var>x</var> ≥ 2</span></div>
+        <div class="eqstep eqresult"><span><var>x</var> ≤ −1</span><span class="eqnote">🚨 dibagi (−2) → arah BERBALIK!</span></div>
+      </div>
+      <div class="note green mt">✅ Cek x = −1: 4 + 2 = 6 ≥ 6 ✔ &nbsp;|&nbsp; ✅ Cek x = −2: 4 + 4 = 8 ≥ 6 ✔ (memenuhi, karena −2 ≤ −1) &nbsp;|&nbsp; ❌ x = 0: 4 ≥ 6 ✗</div>
+    </div>
+    <div class="note red mt">🚨 <b>Pengecek kilat:</b> jika depan variabel negatif (−<var>x</var>, −2<var>x</var>, ...), kali/bagi kedua ruas dengan bilangan negatif itu dan <b>BALIK simbolnya</b>. Jangan pernah lupa!</div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 10: LEVEL 4 SANGAT SULIT ============ -->
+<section class="slide" data-title="Lv 4 — Sangat Sulit">
+  <div class="wrap">
+    <span class="eyebrow">Menyelesaikan PtsV</span>
+    <h2 class="title">Level 4 — Sangat Sulit 🌋 (Pecahan &amp; Multi-Langkah)</h2>
+    <p class="lead">Resepnya: hapus pecahan dengan KPK penyebut → buka kurung → kumpulkan suku sejenis → pindah ruas → bagi koefisien (hati-hati negatif!) → cek.</p>
+    <div class="grid2">
+      <div class="card">
+        <h3>Contoh 1</h3>
+        <div class="math mt">
+          <div class="eqstep"><span class="fr"><span class="frt">1 − 2<var>x</var></span><span class="frb">3</span></span> &gt; 1<span class="eqnote">1 dikurangi 2x dibagi 3</span></div>
+          <div class="eqstep"><span>1 − 2<var>x</var> &gt; 3</span><span class="eqnote">kedua ruas dikali 3 (positif → tetap)</span></div>
+          <div class="eqstep"><span>−2<var>x</var> &gt; 2</span><span class="eqnote">1 pindah ruas</span></div>
+          <div class="eqstep eqresult"><span><var>x</var> &lt; −1</span><span class="eqnote">🚨 dibagi (−2) → arah BERBALIK</span></div>
+        </div>
+        <div class="note green mt">✅ Cek x = −2: (1 + 4)/3 = 5/3 &gt; 1 ✔ &nbsp;|&nbsp; ❌ x = 0: 1/3 &gt; 1 ✗</div>
+      </div>
+      <div class="card">
+        <h3>Contoh 2</h3>
+        <div class="math mt">
+          <div class="eqstep"><span class="fr"><span class="frt">2<var>x</var> + 1</span><span class="frb">3</span></span> ≤ <span class="fr"><span class="frt"><var>x</var> − 2</span><span class="frb">2</span></span> + 1<span class="eqnote">pecahan di kedua ruas</span></div>
+          <div class="eqstep"><span>2(2<var>x</var> + 1) ≤ 3(<var>x</var> − 2) + 6</span><span class="eqnote">kalikan kedua ruas dengan KPK = 6</span></div>
+          <div class="eqstep"><span>4<var>x</var> + 2 ≤ 3<var>x</var></span><span class="eqnote">distributif; 3x − 6 + 6 = 3x</span></div>
+          <div class="eqstep eqresult"><span><var>x</var> ≤ −2</span><span class="eqnote">4x − 3x ≤ −2</span></div>
+        </div>
+        <div class="note green mt">✅ Cek x = −2: −1 ≤ −2 + 1 = −1 ✔ (batas ikut) &nbsp;|&nbsp; ✅ x = −3: −5/3 ≤ −3/2 ✔</div>
+      </div>
+    </div>
+    <div class="card mt">
+      <h3>Contoh 3 — Level Boss 👑 (kurung + pecahan + multi langkah)</h3>
+      <div class="math mt">
+        <div class="eqstep"><span class="fr"><span class="frt">3(<var>x</var> − 2)</span><span class="frb">4</span></span> − 1 &gt; <span class="fr"><span class="frt"><var>x</var> + 5</span><span class="frb">2</span></span><span class="eqnote">kurung dan pecahan sekaligus</span></div>
+        <div class="eqstep"><span>3(<var>x</var> − 2) − 4 &gt; 2(<var>x</var> + 5)</span><span class="eqnote">kalikan kedua ruas dengan KPK = 4</span></div>
+        <div class="eqstep"><span>3<var>x</var> − 6 − 4 &gt; 2<var>x</var> + 10</span><span class="eqnote">distributif</span></div>
+        <div class="eqstep"><span><var>x</var> &gt; 20</span><span class="eqnote">3x − 2x &gt; 10 + 10</span></div>
+      </div>
+      <div class="note green mt">✅ Cek x = 21: 3(19)/4 − 1 = 14,25 − 1 = 13,25 dan (21 + 5)/2 = 13 → 13,25 &gt; 13 ✔ &nbsp;|&nbsp; ❌ x = 20: 13,5 − 1 = 12,5 dan 12,5 &gt; 12,5 ✗ (batas tidak ikut)</div>
+    </div>
+    <div class="note mt">🔥 <b>Strategi boss level:</b> hapus pecahan (KPK) → buka semua kurung → gabungkan suku sejenis → pindahkan variabel &amp; angka → bagi koefisien (kalau negatif, BALIK arah) → uji satu angka di dalam &amp; satu di luar batas.</div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 11: DARI CERITA KE PTSV ============ -->
+<section class="slide" data-title="Dari Cerita ke PtsV">
+  <div class="wrap">
+    <span class="eyebrow">Materi 3</span>
+    <h2 class="title">Membentuk PtsV dari Soal Cerita 📖➡️🧮</h2>
+    <p class="lead">Langkahnya sama dengan soal cerita persamaan — bedanya, hasil akhirnya berupa <b>batas</b>, bukan satu nilai.</p>
+    <div class="grid4 mb">
+      <div class="card" style="text-align:center"><div style="font-size:1.6rem">📖</div><b>1. Baca &amp; pahami</b><p style="font-size:.85rem;color:var(--mut)">Temukan kata kunci: minimal? maksimal? lebih dari?</p></div>
+      <div class="card" style="text-align:center"><div style="font-size:1.6rem">🔤</div><b>2. Tetapkan variabel</b><p style="font-size:.85rem;color:var(--mut)">Misal: <var>x</var> = banyak buku.</p></div>
+      <div class="card" style="text-align:center"><div style="font-size:1.6rem">🧩</div><b>3. Bentuk model</b><p style="font-size:.85rem;color:var(--mut)">Terjemahkan frasa menjadi PtsV.</p></div>
+      <div class="card" style="text-align:center"><div style="font-size:1.6rem">🧮</div><b>4. Selesaikan &amp; simpulkan</b><p style="font-size:.85rem;color:var(--mut)">Jawab sesuai konteks (sering perlu pembulatan!).</p></div>
+    </div>
+    <h3 style="margin-bottom:8px">🔤 Kamus frasa → simbol</h3>
+    <div class="tblwrap mb">
+      <table>
+        <tr><th>Frasa dalam soal cerita</th><th>Simbol</th><th>Contoh</th></tr>
+        <tr><td>"<b>lebih dari</b>" / "di atas"</td><td>&gt;</td><td>nilai &gt; 75</td></tr>
+        <tr><td>"<b>kurang dari</b>" / "di bawah"</td><td>&lt;</td><td>berat &lt; 50 kg</td></tr>
+        <tr><td>"<b>minimal</b>" / "paling sedikit" / "tidak kurang dari"</td><td>≥</td><td>tinggi ≥ 120 cm</td></tr>
+        <tr><td>"<b>maksimal</b>" / "paling banyak" / "tidak lebih dari"</td><td>≤</td><td>uang ≤ 50.000</td></tr>
+        <tr><td>"kurang dari <b>atau sama dengan</b>"</td><td>≤</td><td>x ≤ 10</td></tr>
+        <tr><td>"lebih dari <b>atau sama dengan</b>"</td><td>≥</td><td>x ≥ 10</td></tr>
+      </table>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <h3>🎯 Latihan mini (klik untuk cek)</h3>
+        <p class="mt"><b>1.</b> Harga sebuah buku minimal Rp8.000. Tulis modelnya!</p>
+        <details class="sol"><summary>Lihat model</summary><div class="solbody"><div class="math"><var>p</var> ≥ 8.000</div></div></details>
+        <p class="mt"><b>2.</b> Umur anak maksimal 12 tahun. Modelnya?</p>
+        <details class="sol"><summary>Lihat model</summary><div class="solbody"><div class="math"><var>u</var> ≤ 12</div></div></details>
+        <p class="mt"><b>3.</b> Dua kali bilangan ditambah 1, hasilnya kurang dari 9. Modelnya?</p>
+        <details class="sol"><summary>Lihat model</summary><div class="solbody"><div class="math">2<var>x</var> + 1 &lt; 9</div></div></details>
+      </div>
+      <div class="note red" style="align-self:start">
+        <b>⚠️ Jebakan favorit:</b>
+        <ul style="margin:8px 0 0 20px">
+          <li>"<b>minimal 8</b>" → <var>x</var> ≥ 8 (nilai 8 BOLEH) — bukan <var>x</var> &gt; 8.</li>
+          <li>"<b>maksimal 12</b>" → <var>u</var> ≤ 12 (nilai 12 BOLEH) — bukan <var>u</var> &lt; 12.</li>
+          <li>"lebih dari 75" → &gt; 75 (nilai 75 TIDAK boleh!).</li>
+          <li>Jawaban cerita sering harus <b>dibulatkan</b> (maksimal → ke bawah, minimal → ke atas).</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 12: CONTOH SOAL CERITA ============ -->
+<section class="slide" data-title="Contoh Soal Cerita">
+  <div class="wrap">
+    <span class="eyebrow">Materi 3</span>
+    <h2 class="title">Contoh Lengkap: Dari Cerita Sampai Kesimpulan ✨</h2>
+    <p class="lead">Perhatikan bagaimana batas ditemukan lalu disimpulkan sesuai konteks. Klik kartu untuk membuka penyelesaian.</p>
+    <div class="card mb">
+      <h3>📚 Contoh 1 — Maksimal belanja</h3>
+      <p class="mt" style="font-weight:600">Dina memiliki uang Rp20.000. Ia ingin membeli buku tulis seharga Rp4.500 per buah. Berapa maksimal buku yang bisa dibeli Dina?</p>
+      <details class="sol"><summary>👁 Lihat model &amp; penyelesaian</summary>
+        <div class="solbody">
+          <p><b>Tetapkan variabel:</b> <var>b</var> = banyak buku. "Maksimal Rp20.000" → total harga ≤ 20.000.</p>
+          <div class="math mt">
+            <div class="eqstep"><span>4.500<var>b</var> ≤ 20.000</span><span class="eqnote">model belanja</span></div>
+            <div class="eqstep"><span><var>b</var> ≤ 20.000 ÷ 4.500</span><span class="eqnote">dibagi 4.500 (positif → tetap)</span></div>
+            <div class="eqstep"><span><var>b</var> ≤ 4,44...</span></div>
+          </div>
+          <div class="answerbox">✅ <var>b</var> ≤ 4,44 tetapi banyak buku harus bilangan bulat → <b>maksimal 4 buku</b>. Cek: 4 × 4.500 = 18.000 ≤ 20.000 ✔; 5 × 4.500 = 22.500 &gt; 20.000 ✗. Pembulatan dilakukan KE BAWAH!</div>
+        </div>
+      </details>
+    </div>
+    <div class="card mb">
+      <h3>🧳 Contoh 2 — Batas berat</h3>
+      <p class="mt" style="font-weight:600">Berat bagasi pesawat maksimal 20 kg. Koper Andi sudah berisi 14 kg. Berapa maksimal berat barang tambahan yang boleh dibawa?</p>
+      <details class="sol"><summary>👁 Lihat model &amp; penyelesaian</summary>
+        <div class="solbody">
+          <p><b>Tetapkan variabel:</b> <var>w</var> = berat barang tambahan (kg).</p>
+          <div class="math mt">
+            <div class="eqstep"><span>14 + <var>w</var> ≤ 20</span><span class="eqnote">total berat maksimal 20 kg</span></div>
+            <div class="eqstep"><span><var>w</var> ≤ 20 − 14</span></div>
+            <div class="eqstep eqresult"><span><var>w</var> ≤ 6</span></div>
+          </div>
+          <div class="answerbox">✅ Barang tambahan maksimal <b>6 kg</b> (tepat 20 kg masih boleh karena "maksimal"). Titik penuh di 6!</div>
+        </div>
+      </details>
+    </div>
+    <div class="card">
+      <h3>🏆 Contoh 3 — Skor minimal</h3>
+      <p class="mt" style="font-weight:600">Untuk lulus seleksi, total skor 3 tahap harus minimal 240. Skor dua tahap pertama: 85 dan 70. Berapa minimal skor tahap ketiga?</p>
+      <details class="sol"><summary>👁 Lihat model &amp; penyelesaian</summary>
+        <div class="solbody">
+          <p><b>Tetapkan variabel:</b> <var>s</var> = skor tahap ketiga. "Minimal 240" → total ≥ 240.</p>
+          <div class="math mt">
+            <div class="eqstep"><span>85 + 70 + <var>s</var> ≥ 240</span></div>
+            <div class="eqstep"><span>155 + <var>s</var> ≥ 240</span></div>
+            <div class="eqstep eqresult"><span><var>s</var> ≥ 85</span></div>
+          </div>
+          <div class="answerbox">✅ Minimal skor <b>85</b>. Cek: 85 + 70 + 85 = 240 ≥ 240 ✔; jika hanya 84, total 239 &lt; 240 ✗. Nilai 85 ikut → titik penuh!</div>
+        </div>
+      </details>
+    </div>
+    <div class="note mt">🎬 Giliranmu! Lanjut ke tiga slide <b>Latihan</b> berikutnya — 5 soal per materi, lengkap dengan cek jawaban dan pembahasan.</div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 13: LATIHAN 1 ============ -->
+<section class="slide" data-title="Latihan 1 — Mengenal PtsV">
+  <div class="wrap">
+    <span class="eyebrow">Latihan Materi 1</span>
+    <h2 class="title">Latihan 1 — Mengenal PtsV &amp; Simbol ✏️ <span class="solvedcount">0/5 selesai</span></h2>
+    <p class="lead">Pilih satu jawaban, lalu tekan <b>Cek Jawaban</b>. Kalau ragu, buka <b>Pembahasan</b>.</p>
+
+    <div class="ex" data-type="mc" data-answer="C">
+      <div class="ex-head"><span class="ex-num">1</span><p class="ex-q">Manakah di antara kalimat berikut yang merupakan <b>pertidaksamaan linear satu variabel</b>?</p></div>
+      <div class="opts">
+        <button class="opt" data-k="A" type="button">3<var>x</var> + 2 = 11</button>
+        <button class="opt" data-k="B" type="button"><var>x</var>² − 1 &gt; 8</button>
+        <button class="opt" data-k="C" type="button">4<var>x</var> − 7 ≤ 13</button>
+        <button class="opt" data-k="D" type="button">2<var>a</var> + 3<var>b</var> &gt; 12</button>
+      </div>
+      <div class="ex-actions"><button class="btn small primary act-cek" type="button">✔ Cek Jawaban</button><button class="btn small ghost act-bahas" type="button">💡 Pembahasan</button></div>
+      <div class="feedback"></div>
+      <div class="bahas"><h4>💡 Pembahasan</h4><p><b>Jawaban: C.</b> 4<var>x</var> − 7 ≤ 13 memuat satu variabel (<var>x</var>) berpangkat satu dengan simbol ≤. A memakai "=" (persamaan); B pangkatnya 2; D memuat dua variabel.</p></div>
+    </div>
+
+    <div class="ex" data-type="mc" data-answer="C">
+      <div class="ex-head"><span class="ex-num">2</span><p class="ex-q">Simbol pertidaksamaan yang tepat untuk kata "<b>maksimal</b>" adalah...</p></div>
+      <div class="opts">
+        <button class="opt" data-k="A" type="button">&lt;</button>
+        <button class="opt" data-k="B" type="button">&gt;</button>
+        <button class="opt" data-k="C" type="button">≤</button>
+        <button class="opt" data-k="D" type="button">≥</button>
+      </div>
+      <div class="ex-actions"><button class="btn small primary act-cek" type="button">✔ Cek Jawaban</button><button class="btn small ghost act-bahas" type="button">💡 Pembahasan</button></div>
+      <div class="feedback"></div>
+      <div class="bahas"><h4>💡 Pembahasan</h4><p><b>Jawaban: C.</b> "Maksimal" berarti tidak boleh lebih dari batas → "kurang dari atau sama dengan" (≤). Nilai batas masih boleh dicapai.</p></div>
+    </div>
+
+    <div class="ex" data-type="mc" data-answer="B">
+      <div class="ex-head"><span class="ex-num">3</span><p class="ex-q">Kalimat "<b>nilai <var>x</var> minimal 8</b>" ditulis...</p></div>
+      <div class="opts">
+        <button class="opt" data-k="A" type="button"><var>x</var> &lt; 8</button>
+        <button class="opt" data-k="B" type="button"><var>x</var> ≥ 8</button>
+        <button class="opt" data-k="C" type="button"><var>x</var> ≤ 8</button>
+        <button class="opt" data-k="D" type="button"><var>x</var> &gt; 8</button>
+      </div>
+      <div class="ex-actions"><button class="btn small primary act-cek" type="button">✔ Cek Jawaban</button><button class="btn small ghost act-bahas" type="button">💡 Pembahasan</button></div>
+      <div class="feedback"></div>
+      <div class="bahas"><h4>💡 Pembahasan</h4><p><b>Jawaban: B.</b> "Minimal 8" berarti tidak boleh kurang dari 8 → "lebih dari atau sama dengan" → <var>x</var> ≥ 8. Nilai 8 sendiri BOLEH.</p></div>
+    </div>
+
+    <div class="ex" data-type="mc" data-answer="C">
+      <div class="ex-head"><span class="ex-num">4</span><p class="ex-q">Pada garis bilangan, titik <b>KOSONG</b> (tidak diwarnai) dipakai untuk penyelesaian...</p></div>
+      <div class="opts">
+        <button class="opt" data-k="A" type="button"><var>x</var> ≥ <var>a</var></button>
+        <button class="opt" data-k="B" type="button"><var>x</var> ≤ <var>a</var></button>
+        <button class="opt" data-k="C" type="button"><var>x</var> &gt; <var>a</var> atau <var>x</var> &lt; <var>a</var></button>
+        <button class="opt" data-k="D" type="button"><var>x</var> = <var>a</var></button>
+      </div>
+      <div class="ex-actions"><button class="btn small primary act-cek" type="button">✔ Cek Jawaban</button><button class="btn small ghost act-bahas" type="button">💡 Pembahasan</button></div>
+      <div class="feedback"></div>
+      <div class="bahas"><h4>💡 Pembahasan</h4><p><b>Jawaban: C.</b> Titik kosong berarti angka batas TIDAK ikut → untuk simbol &lt; dan &gt;. Simbol ≤ dan ≥ memakai titik penuh.</p></div>
+    </div>
+
+    <div class="ex" data-type="mc" data-answer="B">
+      <div class="ex-head"><span class="ex-num">5</span><p class="ex-q">Mengapa 2<var>a</var> + 3<var>b</var> &gt; 12 <b>bukan</b> pertidaksamaan linear satu variabel?</p></div>
+      <div class="opts">
+        <button class="opt" data-k="A" type="button">karena tidak memuat angka</button>
+        <button class="opt" data-k="B" type="button">karena memuat dua variabel</button>
+        <button class="opt" data-k="C" type="button">karena memakai simbol &gt;</button>
+        <button class="opt" data-k="D" type="button">karena angkanya terlalu besar</button>
+      </div>
+      <div class="ex-actions"><button class="btn small primary act-cek" type="button">✔ Cek Jawaban</button><button class="btn small ghost act-bahas" type="button">💡 Pembahasan</button></div>
+      <div class="feedback"></div>
+      <div class="bahas"><h4>💡 Pembahasan</h4><p><b>Jawaban: B.</b> Ada dua huruf berbeda (<var>a</var> dan <var>b</var>) → dua variabel. PtsV hanya boleh memuat satu variabel. Simbol &gt; tidak masalah — justru ciri pertidaksamaan.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 14: LATIHAN 2 ============ -->
+<section class="slide" data-title="Latihan 2 — Menyelesaikan PtsV">
+  <div class="wrap">
+    <span class="eyebrow">Latihan Materi 2</span>
+    <h2 class="title">Latihan 2 — Menyelesaikan PtsV 🧮 <span class="solvedcount">0/5 selesai</span></h2>
+    <p class="lead">Tulis HP dalam bentuk <b>x ... angka</b>. Boleh pakai ≤ ≥ &lt; &gt;. Contoh: <b>x &lt; 5</b>, <b>x ≤ −2</b>, atau <b>x&lt;=-2</b>. Hati-hati dengan arah simbol!</p>
+
+    <div class="ex" data-type="ineq" data-answer="x<5">
+      <div class="ex-head"><span class="ex-num">1</span><p class="ex-q">Tentukan HP dari <var>x</var> + 3 &lt; 8.</p></div>
+      <input class="ans-input" type="text" placeholder="Tulis HP, mis. x < 5">
+      <div class="ex-actions"><button class="btn small primary act-cek" type="button">✔ Cek Jawaban</button><button class="btn small ghost act-bahas" type="button">💡 Pembahasan</button></div>
+      <div class="feedback"></div>
+      <div class="bahas"><h4>💡 Pembahasan</h4><p><var>x</var> &lt; 8 − 3 → <b><var>x</var> &lt; 5</b>. Cek x = 4: 7 &lt; 8 ✔; x = 5: 8 &lt; 8 ✗ → batas 5 tidak ikut (titik kosong).</p></div>
+    </div>
+
+    <div class="ex" data-type="ineq" data-answer="x>=7">
+      <div class="ex-head"><span class="ex-num">2</span><p class="ex-q">Tentukan HP dari 2<var>y</var> ≥ 14.</p></div>
+      <input class="ans-input" type="text" placeholder="Tulis HP, mis. x ≥ 7">
+      <div class="ex-actions"><button class="btn small primary act-cek" type="button">✔ Cek Jawaban</button><button class="btn small ghost act-bahas" type="button">💡 Pembahasan</button></div>
+      <div class="feedback"></div>
+      <div class="bahas"><h4>💡 Pembahasan</h4><p>Kedua ruas dibagi 2 (positif → arah tetap): <b><var>y</var> ≥ 7</b>. Cek y = 7: 14 ≥ 14 ✔ (batas ikut).</p></div>
+    </div>
+
+    <div class="ex" data-type="ineq" data-answer="x>3">
+      <div class="ex-head"><span class="ex-num">3</span><p class="ex-q">Tentukan HP dari 3<var>x</var> + 2 &gt; 11.</p></div>
+      <input class="ans-input" type="text" placeholder="Tulis HP">
+      <div class="ex-actions"><button class="btn small primary act-cek" type="button">✔ Cek Jawaban</button><button class="btn small ghost act-bahas" type="button">💡 Pembahasan</button></div>
+      <div class="feedback"></div>
+      <div class="bahas"><h4>💡 Pembahasan</h4><p>3<var>x</var> &gt; 9 → <b><var>x</var> &gt; 3</b> (dibagi 3, positif → tetap). Cek x = 4: 14 &gt; 11 ✔; x = 3: 11 &gt; 11 ✗.</p></div>
+    </div>
+
+    <div class="ex" data-type="ineq" data-answer="x<=-1">
+      <div class="ex-head"><span class="ex-num">4</span><p class="ex-q">🔥 Tentukan HP dari 4 − 2<var>x</var> ≥ 6. <i>(Koefisien negatif — hati-hati!)</i></p></div>
+      <input class="ans-input" type="text" placeholder="Tulis HP">
+      <div class="ex-actions"><button class="btn small primary act-cek" type="button">✔ Cek Jawaban</button><button class="btn small ghost act-bahas" type="button">💡 Pembahasan</button></div>
+      <div class="feedback"></div>
+      <div class="bahas"><h4>💡 Pembahasan</h4><p>−2<var>x</var> ≥ 2 → kedua ruas dibagi (−2), bilangan negatif → <b>arah dibalik</b>: <b><var>x</var> ≤ −1</b>. Cek x = −1: 4 + 2 = 6 ≥ 6 ✔; x = 0: 4 ≥ 6 ✗.</p></div>
+    </div>
+
+    <div class="ex" data-type="ineq" data-answer="x>=5">
+      <div class="ex-head"><span class="ex-num">5</span><p class="ex-q">🔥 <b>Level boss:</b> Tentukan HP dari <span class="fr"><span class="frt">2<var>x</var> − 1</span><span class="frb">3</span></span> + 2 ≥ <span class="fr"><span class="frt"><var>x</var> + 5</span><span class="frb">2</span></span>.</p></div>
+      <input class="ans-input" type="text" placeholder="Tulis HP">
+      <div class="ex-actions"><button class="btn small primary act-cek" type="button">✔ Cek Jawaban</button><button class="btn small ghost act-bahas" type="button">💡 Pembahasan</button></div>
+      <div class="feedback"></div>
+      <div class="bahas"><h4>💡 Pembahasan</h4><p>Kalikan kedua ruas dengan KPK = 6: 2(2<var>x</var> − 1) + 12 ≥ 3(<var>x</var> + 5). Buka kurung: 4<var>x</var> + 10 ≥ 3<var>x</var> + 15 → <var>x</var> ≥ 5. Cek x = 5: 9/3 + 2 = 5 dan 10/2 = 5 → 5 ≥ 5 ✔. Arah tetap karena koefisiennya positif.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 15: LATIHAN 3 ============ -->
+<section class="slide" data-title="Latihan 3 — Soal Cerita">
+  <div class="wrap">
+    <span class="eyebrow">Latihan Materi 3</span>
+    <h2 class="title">Latihan 3 — Membentuk PtsV dari Cerita 📖 <span class="solvedcount">0/5 selesai</span></h2>
+    <p class="lead">Tulis jawaban dalam bentuk <b>angka saja</b> (tanpa satuan), misalnya <b>5</b> atau <b>75</b>.</p>
+
+    <div class="ex" data-type="num" data-answer="8">
+      <div class="ex-head"><span class="ex-num">1</span><p class="ex-q">Harga 1 pensil Rp2.500. Uang Dewi maksimal Rp20.000 untuk membeli pensil. Berapa <b>maksimal</b> pensil yang bisa dibeli Dewi? (tulis angkanya saja)</p></div>
+      <input class="ans-input" type="text" placeholder="Tulis angkanya saja">
+      <div class="ex-actions"><button class="btn small primary act-cek" type="button">✔ Cek Jawaban</button><button class="btn small ghost act-bahas" type="button">💡 Pembahasan</button></div>
+      <div class="feedback"></div>
+      <div class="bahas"><h4>💡 Pembahasan</h4><p>Model: 2.500<var>p</var> ≤ 20.000 → <var>p</var> ≤ 8 → maksimal <b>8</b> pensil. Cek: 8 × 2.500 = 20.000 ✔ (tepat, karena "maksimal"); 9 × 2.500 = 22.500 &gt; 20.000 ✗.</p></div>
+    </div>
+
+    <div class="ex" data-type="num" data-answer="75">
+      <div class="ex-head"><span class="ex-num">2</span><p class="ex-q">Rata-rata 3 ulangan harus minimal 75. Dua nilai sudah diperoleh: 70 dan 80. Berapa <b>minimal</b> nilai ulangan ketiga? (tulis angkanya saja)</p></div>
+      <input class="ans-input" type="text" placeholder="Tulis angkanya saja">
+      <div class="ex-actions"><button class="btn small primary act-cek" type="button">✔ Cek Jawaban</button><button class="btn small ghost act-bahas" type="button">💡 Pembahasan</button></div>
+      <div class="feedback"></div>
+      <div class="bahas"><h4>💡 Pembahasan</h4><p>Model: (70 + 80 + <var>t</var>)/3 ≥ 75 → 150 + <var>t</var> ≥ 225 → <var>t</var> ≥ <b>75</b>. Cek: (70 + 80 + 75)/3 = 75 ✔.</p></div>
+    </div>
+
+    <div class="ex" data-type="num" data-answer="5">
+      <div class="ex-head"><span class="ex-num">3</span><p class="ex-q">Keliling sebuah persegi panjang maksimal 30 cm. Panjangnya 5 cm lebihnya dari lebarnya. Berapa <b>maksimal lebar</b> persegi panjang itu? (dalam cm, tulis angkanya saja)</p></div>
+      <input class="ans-input" type="text" placeholder="Tulis angkanya saja">
+      <div class="ex-actions"><button class="btn small primary act-cek" type="button">✔ Cek Jawaban</button><button class="btn small ghost act-bahas" type="button">💡 Pembahasan</button></div>
+      <div class="feedback"></div>
+      <div class="bahas"><h4>💡 Pembahasan</h4><p>Lebar <var>x</var>, panjang <var>x</var> + 5. Model: 2(<var>x</var> + <var>x</var> + 5) ≤ 30 → 4<var>x</var> + 10 ≤ 30 → <var>x</var> ≤ <b>5</b>. Cek: lebar 5, panjang 10 → keliling 2(15) = 30 ✔; lebar 6 → keliling 34 &gt; 30 ✗.</p></div>
+    </div>
+
+    <div class="ex" data-type="num" data-answer="6">
+      <div class="ex-head"><span class="ex-num">4</span><p class="ex-q">🔥 Sebuah bilangan dikalikan 3 lalu ditambah 2, hasilnya <b>lebih dari</b> 17. Berapa bilangan <b>bulat terkecil</b> yang memenuhi? (tulis angkanya saja)</p></div>
+      <input class="ans-input" type="text" placeholder="Tulis angkanya saja">
+      <div class="ex-actions"><button class="btn small primary act-cek" type="button">✔ Cek Jawaban</button><button class="btn small ghost act-bahas" type="button">💡 Pembahasan</button></div>
+      <div class="feedback"></div>
+      <div class="bahas"><h4>💡 Pembahasan</h4><p>Model: 3<var>x</var> + 2 &gt; 17 → 3<var>x</var> &gt; 15 → <var>x</var> &gt; 5. Karena "lebih dari", nilai 5 TIDAK ikut → bilangan bulat terkecil adalah <b>6</b>. Cek: 3(6) + 2 = 20 &gt; 17 ✔; 3(5) + 2 = 17 tidak lebih dari 17 ✗.</p></div>
+    </div>
+
+    <div class="ex" data-type="num" data-answer="5">
+      <div class="ex-head"><span class="ex-num">5</span><p class="ex-q">🔥 Biaya parkir motor Rp2.000 untuk jam pertama dan Rp1.500 untuk setiap jam berikutnya. Andi membayar maksimal Rp8.000. Berapa <b>maksimal lama parkir</b> (dalam jam)? (tulis angkanya saja)</p></div>
+      <input class="ans-input" type="text" placeholder="Tulis angkanya saja">
+      <div class="ex-actions"><button class="btn small primary act-cek" type="button">✔ Cek Jawaban</button><button class="btn small ghost act-bahas" type="button">💡 Pembahasan</button></div>
+      <div class="feedback"></div>
+      <div class="bahas"><h4>💡 Pembahasan</h4><p>Model: 2.000 + 1.500(<var>h</var> − 1) ≤ 8.000 → 1.500<var>h</var> − 1.500 ≤ 6.000 → 1.500<var>h</var> ≤ 7.500 → <var>h</var> ≤ <b>5</b>. Cek h = 5: 2.000 + 4 × 1.500 = 8.000 ✔ (tepat); h = 6: 9.500 &gt; 8.000 ✗.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 16: KUIS INTRO ============ -->
+<section class="slide" data-title="Kuis Akhir 30 Soal">
+  <div class="wrap">
+    <span class="eyebrow">Ujian Mini</span>
+    <h2 class="title">Kuis Akhir — 30 Soal 🏆</h2>
+    <p class="lead">Saatnya menguji seluruh materi! Baca aturannya, lalu tekan <b>Mulai Kuis</b>.</p>
+    <div class="grid2 mb">
+      <div class="card">
+        <h3>📋 Isi kuis</h3>
+        <ul style="margin:8px 0 0 20px">
+          <li><b>8 soal konsep</b> — pengertian, simbol, sifat operasi, garis bilangan</li>
+          <li><b>12 soal menyelesaikan</b> — HP dari mudah hingga sangat sulit</li>
+          <li><b>10 soal cerita</b> — membentuk &amp; menyelesaikan model (minimal/maksimal)</li>
+          <li>Semua soal pilihan ganda (A–D)</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>⚙️ Aturan &amp; fitur</h3>
+        <ul style="margin:8px 0 0 20px">
+          <li>⏱️ Waktu maksimal <b>20 menit</b>, waktu habis = kuis otomatis diakhiri</li>
+          <li>➕ Butuh waktu tambahan? Gunakan tombol <b>+1 Menit</b></li>
+          <li>💾 <b>Simpan Jawaban</b> menyimpan progres (jawaban juga tersimpan otomatis)</li>
+          <li>⏹ <b>Akhiri Kuis</b> kapan saja → hasil langsung muncul</li>
+          <li>📊 Hasil: skor, predikat, rincian tiap soal + pembahasan</li>
+        </ul>
+      </div>
+    </div>
+    <div id="resumeInfo" class="note blue hidden" style="margin-bottom:14px"></div>
+    <div class="ex-actions">
+      <button class="btn primary big" id="btnQuizStart" type="button">▶ Mulai Kuis</button>
+      <button class="btn warn big hidden" id="btnQuizResume" type="button">⏩ Lanjutkan Kuis</button>
+      <button class="btn ghost big hidden" id="btnQuizResult" type="button">📊 Lihat Hasil Terakhir</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 17: RUANG KUIS ============ -->
+<section class="slide" data-title="Ruang Kuis">
+  <div class="wrap">
+    <div id="quizArea" class="hidden">
+      <div class="quiz-top">
+        <div class="timer" id="qTimer">20:00</div>
+        <div class="quiz-top-btns">
+          <button id="btnPlus" class="btn small warn" type="button">➕ +1 Menit</button>
+          <button id="btnSaveQ" class="btn small ghost" type="button">💾 Simpan Jawaban</button>
+          <button id="btnEnd" class="btn small danger" type="button">⏹ Akhiri Kuis</button>
+        </div>
+      </div>
+      <details class="qgridwrap">
+        <summary id="qSummary">🗺️ Peta Soal — terjawab 0/30 (klik untuk membuka)</summary>
+        <div class="qgrid" id="qGrid"></div>
+      </details>
+      <div class="card mt">
+        <span class="qtag" id="qTag">Konsep</span>
+        <div class="qnum" id="qNum">Soal 1 dari 30</div>
+        <p class="qtext" id="qText"></p>
+        <div class="opts qopts" id="qOpts"></div>
+        <div class="quiz-nav">
+          <button id="qPrev" class="btn ghost" type="button">← Sebelumnya</button>
+          <button id="qNext" class="btn primary" type="button">Berikutnya →</button>
+        </div>
+      </div>
+    </div>
+    <div id="quizPlaceholder" class="qph">🏁 Kuis belum dimulai.<br>Buka slide <b>“Kuis Akhir 30 Soal”</b> (sebelum slide ini) lalu tekan <b>▶ Mulai Kuis</b>.</div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 18: HASIL KUIS ============ -->
+<section class="slide" data-title="Hasil Kuis">
+  <div class="wrap">
+    <span class="eyebrow">Hasil Pengerjaan Siswa</span>
+    <h2 class="title">Hasil Kuis Kamu 📊</h2>
+    <div id="hasilLock" class="qph">🔒 Hasil belum tersedia.<br>Selesaikan kuis (slide <b>“Ruang Kuis”</b>) untuk melihat skor, predikat, dan pembahasan.</div>
+    <div id="hasilBody" class="hidden"></div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 19: KESIMPULAN ============ -->
+<section class="slide" data-title="Kesimpulan">
+  <div class="wrap">
+    <span class="eyebrow">Kesimpulan</span>
+    <h2 class="title">Apa yang Sudah Kita Pelajari Hari Ini? 🎓</h2>
+    <p class="lead">Lima poin emas — hafalkan dan pakai!</p>
+    <div class="grid2">
+      <div class="card"><b>1. Definisi PtsV</b><p class="mt">Kalimat terbuka satu variabel (pangkat 1) dengan simbol &lt;, &gt;, ≤, ≥. Bentuk umum: <var>ax</var> + <var>b</var> &lt; <var>c</var> (atau ≤, &gt;, ≥) dengan <var>a</var> ≠ 0.</p></div>
+      <div class="card"><b>2. Kamus frasa</b><p class="mt">"minimal" → ≥, "maksimal" → ≤, "lebih dari" → &gt;, "kurang dari" → &lt;. Nilai batas ikut hanya untuk ≤ dan ≥.</p></div>
+      <div class="card"><b>3. Aturan emas</b><p class="mt">Tambah/kurangi dan kali/bagi bilangan POSITIF → arah tetap. Kali/bagi bilangan <b>NEGATIF → arah WAJIB dibalik</b> 🚨. Pindah ruas: tanda suku berubah, arah tetap.</p></div>
+      <div class="card"><b>4. Garis bilangan</b><p class="mt">Titik penuh untuk ≤ ≥ (batas ikut), titik kosong untuk &lt; &gt; (batas tidak ikut), bayangan mengikuti arah penyelesaian.</p></div>
+      <div class="card" style="grid-column:1/-1"><b>5. Soal cerita</b><p class="mt">Baca → variabel → bentuk model (minimal → ≥, maksimal → ≤) → selesaikan → simpulkan sesuai konteks. Jawaban sering perlu <b>dibulatkan</b>: "maksimal" dibulatkan ke bawah, "minimal" dipilih nilai bulat terkecil yang memenuhi. HP PtsV berupa interval — banyak bilangan sekaligus!</p></div>
+    </div>
+    <div class="note green mt">🌟 <b>Ingat:</b> keberanian menguji jawaban dengan substitusi (satu nilai di dalam dan satu di luar batas) adalah cara paling ampuh memastikan arah simbolmu benar!</div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 20: REFLEKSI ============ -->
+<section class="slide" data-title="Refleksi">
+  <div class="wrap">
+    <span class="eyebrow">Refleksi</span>
+    <h2 class="title">Cek Diri Sendiri 🪞</h2>
+    <p class="lead">Centang kemampuan yang sudah kamu kuasai, pilih perasaanmu, dan tulis refleksi. Refleksi tersimpan di perangkatmu.</p>
+    <div class="card mb">
+      <h3>✅ Kemampuan saya</h3>
+      <label class="chk mt"><input type="checkbox" class="refchk" value="1"> Saya bisa menjelaskan apa itu PtsV dan arti simbolnya.</label>
+      <label class="chk"><input type="checkbox" class="refchk" value="2"> Saya bisa menggambar HP pada garis bilangan.</label>
+      <label class="chk"><input type="checkbox" class="refchk" value="3"> Saya ingat membalik arah saat kali/bagi bilangan negatif.</label>
+      <label class="chk"><input type="checkbox" class="refchk" value="4"> Saya bisa membentuk model PtsV dari soal cerita (minimal/maksimal).</label>
+    </div>
+    <div class="card mb">
+      <h3>😊 Bagaimana perasaanmu?</h3>
+      <div class="moods mt">
+        <button class="mood" data-mood="😄 Mantap, saya paham semua!" type="button">😄 Paham semua</button>
+        <button class="mood" data-mood="🙂 Sebagian besar paham" type="button">🙂 Sebagian paham</button>
+        <button class="mood" data-mood="🤔 Masih bingung di beberapa bagian" type="button">🤔 Bingung sebagian</button>
+        <button class="mood" data-mood="😅 Perlu belajar lagi dari awal" type="button">😅 Perlu belajar lagi</button>
+      </div>
+    </div>
+    <div class="card">
+      <h3>✍️ Tulis refleksimu</h3>
+      <p style="font-size:.9rem;color:var(--mut);margin:6px 0 10px">Bagian mana yang paling menantang? Apa yang akan kamu lakukan agar lebih paham?</p>
+      <textarea id="refText" placeholder="Contoh: Saya sering lupa membalik arah saat membagi bilangan negatif. Besok saya akan berlatih 5 soal koefisien negatif setiap hari..."></textarea>
+      <div class="ex-actions"><button class="btn primary" id="btnSaveRef" type="button">💾 Simpan Refleksi</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 21: PENUTUP ============ -->
+<section class="slide" data-title="Thank You for Today">
+  <span class="float" style="top:12%;left:8%;font-size:clamp(2rem,6vw,3.6rem)">🎉</span>
+  <span class="float" style="top:68%;right:9%;font-size:clamp(1.8rem,5vw,3rem);animation-delay:1.2s">⭐</span>
+  <div class="wrap thanks">
+    <span class="cover-badge">Perjalanan Hari Ini</span>
+    <h2 style="margin-top:14px">Thank You for Today! 🌟</h2>
+    <p class="sub" style="text-align:center">Kamu telah menyelesaikan <b>21 slide</b>, <b>15 latihan terbimbing</b>, dan <b>30 soal kuis</b>. Kerja bagus!</p>
+    <div class="chips" style="justify-content:center;margin-bottom:22px">
+      <span class="chip">🧠 Simbol &lt; &gt; ≤ ≥</span>
+      <span class="chip">🚨 Aturan balik arah</span>
+      <span class="chip">📊 Garis bilangan</span>
+      <span class="chip">📖 Minimal &amp; maksimal</span>
+    </div>
+    <p style="color:var(--mut);font-style:italic;margin-bottom:26px">"Matematika mengajarkan kita mengenal batas — dan setiap batas adalah awal dari hal baru."<br>Sampai jumpa di petualangan matematika berikutnya! 🚀</p>
+    <div class="ex-actions" style="justify-content:center">
+      <button class="btn ghost" id="btnToQuiz" type="button">🔁 Kerjakan Ulang Kuis</button>
+      <button class="btn primary" id="btnRestart" type="button">🏠 Mulai Lagi dari Awal</button>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- ============ NAVBAR ============ -->
+<footer class="navbar">
+  <button id="btnPrev" class="btn ghost" type="button">← Kembali</button>
+  <span id="navTitle" class="navtitle">Cover</span>
+  <button id="btnNext" class="btn primary" type="button">Lanjut →</button>
+</footer>
+</div>
+
+<!-- ============ MENU OVERLAY ============ -->
+<div id="menuOverlay" class="overlay hidden">
+  <div class="overlay-card">
+    <div class="overlay-head"><b>📚 Daftar Slide</b><button id="btnCloseMenu" class="iconbtn" type="button" aria-label="Tutup">✕</button></div>
+    <div id="menuList" class="menu-list"></div>
+  </div>
+</div>
+
+<!-- ============ MODAL KONFIRMASI ============ -->
+<div id="modal" class="overlay hidden">
+  <div class="modal-card">
+    <p id="modalMsg">Yakin?</p>
+    <div class="modal-btns">
+      <button id="modalYes" class="btn danger" type="button">Ya, lanjutkan</button>
+      <button id="modalNo" class="btn ghost" type="button">Batal</button>
+    </div>
+  </div>
+</div>
+
+<div id="toastWrap" class="toastwrap"></div>
+
+<script>
+(function(){
+'use strict';
+/* ================= UTIL ================= */
+var $=function(id){return document.getElementById(id);};
+function lsGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+function lsSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+function lsDel(k){try{localStorage.removeItem(k);}catch(e){}}
+function fmt(sec){sec=Math.max(0,Math.round(sec));var m=Math.floor(sec/60),s=sec%60;return (m<10?'0':'')+m+':'+(s<10?'0':'')+s;}
+function toast(msg){var t=document.createElement('div');t.className='toast';t.textContent=msg;$('toastWrap').appendChild(t);setTimeout(function(){t.remove();},2800);}
+function plain(h){var d=document.createElement('div');d.innerHTML=h;return (d.textContent||'').replace(/\s+/g,' ').trim();}
+function parseNum(s){
+  if(!s)return null;
+  s=s.toLowerCase().replace(/[\u2212\u2013\u2014]/g,'-').replace(/\s+/g,'');
+  s=s.replace(/^x\s*=?\s*/,'').replace(/^jawab(an)?[:=]?/,'');
+  s=s.replace(/[a-z]/g,'');
+  s=s.replace(/\.(?=\d{3}(\D|$))/g,'');
+  s=s.replace(/,/g,'.');
+  s=s.replace(/[^0-9.\/\-]/g,'');
+  if(!s||s==='-')return null;
+  if(s.indexOf('/')>-1){var p=s.split('/');var a=parseFloat(p[0]),b=parseFloat(p[1]);if(b)return a/b;return null;}
+  var v=parseFloat(s);
+  return isNaN(v)?null:v;
+}
+/* Parser jawaban pertidaksamaan: menerima "x < 5", "x<=-2", "5>x", "y ≥ 7", "HP: x>=5" dll. */
+function parseIneq(s){
+  if(!s)return null;
+  s=s.toLowerCase().replace(/[\u2212\u2013\u2014]/g,'-');
+  s=s.replace(/\u2264/g,'<=').replace(/\u2265/g,'>=');
+  s=s.replace(/\s+/g,'');
+  s=s.replace(/[a-z]/g,'');
+  s=s.replace(/^[=:]+/,'');
+  var m=s.match(/^(<=|>=|<|>)(-?\d+(\.\d+)?)$/);
+  if(m)return {dir:m[1],num:parseFloat(m[2])};
+  m=s.match(/^(-?\d+(\.\d+)?)(<=|>=|<|>)$/);
+  if(m){
+    var flip={'<':'>','>':'<','<=':'>=','>=':'<='}[m[3]];
+    return {dir:flip,num:parseFloat(m[1])};
+  }
+  return null;
+}
+var DIRSYM={'<':'<','<=':'\u2264','>':'>','>=':'\u2265'};
+
+/* ================= GARIS BILANGAN INTERAKTIF ================= */
+var NLEX=[
+ {label:'x < 3',val:3,op:'<',cap:'Titik KOSONG di 3 (angka 3 tidak ikut), bayangan ke KIRI: semua bilangan kurang dari 3 memenuhi.'},
+ {label:'x > \u22121',val:-1,op:'>',cap:'Titik KOSONG di \u22121 (\u22121 tidak ikut), bayangan ke KANAN: semua bilangan lebih besar dari \u22121 memenuhi.'},
+ {label:'x \u2265 2',val:2,op:'>=',cap:'Titik PENUH di 2 (angka 2 ikut), bayangan ke KANAN: 2 dan semua bilangan lebih besar memenuhi.'},
+ {label:'x \u2264 \u22122',val:-2,op:'<=',cap:'Titik PENUH di \u22122 (angka \u22122 ikut), bayangan ke KIRI: \u22122 dan semua bilangan lebih kecil memenuhi.'}
+];
+function nlX(v){return 20+(v+5)/10*520;}
+function nlBuild(){
+  var g=$('nlTicks');
+  var NS='http://www.w3.org/2000/svg';
+  for(var v=-5;v<=5;v++){
+    var x=nlX(v);
+    var t=document.createElementNS(NS,'line');
+    t.setAttribute('x1',x);t.setAttribute('y1',48);t.setAttribute('x2',x);t.setAttribute('y2',62);
+    t.setAttribute('stroke','#94a3b8');t.setAttribute('stroke-width','2');
+    g.appendChild(t);
+    var tx=document.createElementNS(NS,'text');
+    tx.setAttribute('x',x);tx.setAttribute('y',88);tx.setAttribute('text-anchor','middle');
+    tx.setAttribute('font-size','15');tx.setAttribute('fill','#475569');tx.setAttribute('font-weight','600');
+    tx.textContent=v;
+    g.appendChild(tx);
+  }
+}
+function nlSet(i){
+  var e=NLEX[i];
+  var x=nlX(e.val);
+  var ray=$('nlRay'),dot=$('nlDot');
+  var toRight=(e.op==='>'||e.op==='>=');
+  ray.setAttribute('x1',x);
+  ray.setAttribute('x2',toRight?545:15);
+  dot.setAttribute('cx',x);
+  dot.setAttribute('fill',(e.op==='>='||e.op==='<=')?'#f59e0b':'#ffffff');
+  $('nlCaption').textContent=e.cap;
+  var btns=$('nlBtns').children;
+  for(var j=0;j<btns.length;j++){btns[j].classList.toggle('sel',j===i);}
+}
+(function initNL(){
+  var wrap=$('nlBtns');
+  NLEX.forEach(function(e,i){
+    var b=document.createElement('button');
+    b.type='button';b.className='btn small ghost';
+    b.textContent=e.label;
+    b.onclick=function(){nlSet(i);};
+    wrap.appendChild(b);
+  });
+  nlBuild();
+  nlSet(0);
+})();
+
+/* ================= SLIDE NAVIGATION ================= */
+var slides=[].slice.call(document.querySelectorAll('.slide'));
+var cur=0;
+var IDX_INTRO=slides.findIndex(function(s){return s.dataset.title==='Kuis Akhir 30 Soal';});
+var IDX_QUIZ=slides.findIndex(function(s){return s.dataset.title==='Ruang Kuis';});
+var IDX_HASIL=slides.findIndex(function(s){return s.dataset.title==='Hasil Kuis';});
+var PH_ORIGINAL=$('quizPlaceholder').innerHTML;
+
+function buildMenu(){
+  var list=$('menuList');
+  slides.forEach(function(s,i){
+    var b=document.createElement('button');
+    b.type='button';b.className='menu-item'+(i===cur?' cur':'');
+    b.innerHTML='<span class="menu-num">'+(i+1)+'</span><span>'+s.dataset.title+'</span>';
+    b.onclick=function(){go(i);$('menuOverlay').classList.add('hidden');};
+    list.appendChild(b);
+  });
+}
+function refreshUI(){
+  $('progFill').style.width=((cur+1)/slides.length*100)+'%';
+  $('slideCounter').textContent=(cur+1)+'/'+slides.length;
+  $('navTitle').textContent=slides[cur].dataset.title;
+  $('btnPrev').disabled=cur===0;
+  $('btnNext').disabled=cur===slides.length-1;
+  var items=$('menuList').children;
+  for(var i=0;i<items.length;i++){items[i].classList.toggle('cur',i===cur);}
+}
+function go(i){
+  i=Math.max(0,Math.min(slides.length-1,i));
+  slides[cur].classList.remove('active');
+  cur=i;
+  var s=slides[cur];
+  s.classList.add('active');
+  s.scrollTop=0;
+  refreshUI();
+}
+$('btnPrev').onclick=function(){go(cur-1);};
+$('btnNext').onclick=function(){go(cur+1);};
+$('btnStart').onclick=function(){go(1);};
+$('btnToQuiz').onclick=function(){go(IDX_INTRO);};
+$('btnRestart').onclick=function(){go(0);};
+$('btnMenu').onclick=function(){$('menuOverlay').classList.remove('hidden');};
+$('btnCloseMenu').onclick=function(){$('menuOverlay').classList.add('hidden');};
+$('menuOverlay').addEventListener('click',function(e){if(e.target===this)this.classList.add('hidden');});
+document.addEventListener('keydown',function(e){
+  var tag=(e.target.tagName||'').toLowerCase();
+  if(tag==='input'||tag==='textarea')return;
+  if(e.key==='ArrowRight'||e.key==='PageDown'){go(cur+1);}
+  else if(e.key==='ArrowLeft'||e.key==='PageUp'){go(cur-1);}
+  else if(e.key==='Escape'){$('menuOverlay').classList.add('hidden');$('modal').classList.add('hidden');}
+});
+var tX=0,tY=0;
+$('deck').addEventListener('touchstart',function(e){tX=e.changedTouches[0].clientX;tY=e.changedTouches[0].clientY;},{passive:true});
+$('deck').addEventListener('touchend',function(e){
+  var dx=e.changedTouches[0].clientX-tX,dy=e.changedTouches[0].clientY-tY;
+  if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5){if(dx<0)go(cur+1);else go(cur-1);}
+},{passive:true});
+
+/* ================= MODAL ================= */
+var modalCb=null;
+function confirmBox(msg,cb){$('modalMsg').textContent=msg;modalCb=cb;$('modal').classList.remove('hidden');}
+$('modalYes').onclick=function(){$('modal').classList.add('hidden');if(modalCb){var f=modalCb;modalCb=null;f();}};
+$('modalNo').onclick=function(){modalCb=null;$('modal').classList.add('hidden');};
+
+/* ================= LATIHAN (CEK JAWABAN) ================= */
+function updateCounts(){
+  slides.forEach(function(s){
+    var sc=s.querySelector('.solvedcount');
+    if(!sc)return;
+    var n=s.querySelectorAll('.ex.solved').length;
+    sc.textContent=n+'/5 selesai';
+  });
+}
+function handleCek(ex){
+  if(ex.classList.contains('solved')){toast('✅ Soal ini sudah kamu kerjakan dengan benar!');return;}
+  var fb=ex.querySelector('.feedback');
+  var bahas=ex.querySelector('.bahas');
+  var tp=ex.dataset.type;
+  if(tp==='mc'){
+    var sel=ex.querySelector('.opt.sel');
+    if(!sel){toast('Pilih salah satu jawaban dulu! 👆');return;}
+    var ok=sel.dataset.k===ex.dataset.answer;
+    ex.querySelectorAll('.opt').forEach(function(o){
+      o.classList.remove('sel');
+      if(o.dataset.k===ex.dataset.answer)o.classList.add('correct');
+    });
+    if(!ok)sel.classList.add('wrong');
+    if(ok){
+      fb.className='feedback show ok';fb.textContent='✅ Benar! Jawabanmu tepat, hebat! 🎉';
+      ex.classList.add('solved');updateCounts();
+    }else{
+      fb.className='feedback show no';fb.textContent='❌ Belum tepat. Jawaban benar: '+ex.dataset.answer+'. Baca pembahasan di bawah, ya!';
+    }
+    bahas.classList.add('show');
+  }else if(tp==='num'){
+    var inp=ex.querySelector('.ans-input');
+    var v=parseNum(inp.value);
+    if(v===null){toast('Isi jawabanmu dulu! ✍️');return;}
+    var target=parseFloat(ex.dataset.answer);
+    var ok2=Math.abs(v-target)<1e-6;
+    if(ok2){
+      fb.className='feedback show ok';fb.textContent='✅ Benar! '+inp.value.trim()+' memang jawabannya. 🎉';
+      ex.classList.add('solved');inp.disabled=true;updateCounts();
+    }else{
+      fb.className='feedback show no';fb.textContent='❌ Belum tepat. Periksa model dan hitunganmu, atau buka pembahasan.';
+    }
+    bahas.classList.add('show');
+  }else if(tp==='ineq'){
+    var inp2=ex.querySelector('.ans-input');
+    var got=parseIneq(inp2.value);
+    if(!got){toast('Tulis HP dalam bentuk seperti: x < 5 atau x ≥ −2 ✍️');return;}
+    var exp=parseIneq(ex.dataset.answer);
+    var ok3=got.dir===exp.dir&&Math.abs(got.num-exp.num)<1e-6;
+    var pretty='x '+DIRSYM[exp.dir]+' '+exp.num;
+    if(ok3){
+      fb.className='feedback show ok';fb.innerHTML='✅ Benar! HP-nya '+pretty+' 🎉';
+      ex.classList.add('solved');inp2.disabled=true;updateCounts();
+    }else{
+      fb.className='feedback show no';fb.textContent='❌ Belum tepat. Periksa hitunganmu dan ARAH simbolnya (ingat aturan kali/bagi negatif!). Jawaban ada di pembahasan.';
+    }
+    bahas.classList.add('show');
+  }
+}
+document.addEventListener('click',function(e){
+  var opt=e.target.closest('.opt');
+  if(opt){var ex0=opt.closest('.ex');
+    if(ex0&&ex0.dataset.type==='mc'){
+      ex0.querySelectorAll('.opt').forEach(function(o){o.classList.remove('sel');});
+      opt.classList.add('sel');
+    }
+    return;
+  }
+  var cek=e.target.closest('.act-cek');
+  if(cek){handleCek(cek.closest('.ex'));return;}
+  var bah=e.target.closest('.act-bahas');
+  if(bah){var b=bah.closest('.ex').querySelector('.bahas');b.classList.toggle('show');return;}
+});
+
+/* ================= DATA KUIS (30 SOAL) ================= */
+var TAGS={konsep:'Konsep PtsV',selesaikan:'Menyelesaikan PtsV',cerita:'Soal Cerita'};
+var QUIZ=[
+{t:'konsep',q:'Manakah di antara kalimat berikut yang merupakan pertidaksamaan linear satu variabel?',o:['2x + 3 = 11','3x \u2212 2 \u2265 7','x\u00b2 \u2212 4 &gt; 5','2a + b &lt; 10'],a:1,ex:'B memuat satu variabel (x) berpangkat satu dengan simbol \u2265 — itulah PtsV. A memakai "=" (persamaan); C pangkatnya 2; D memuat dua variabel.'},
+{t:'konsep',q:'"Minimal 8 buku" ditulis dengan simbol...',o:['x &gt; 8','x \u2264 8','x \u2265 8','x &lt; 8'],a:2,ex:'"Minimal" berarti tidak kurang dari \u2192 lebih dari atau sama dengan \u2192 x \u2265 8. Nilai 8 tetap memenuhi.'},
+{t:'konsep',q:'"Umur anak maksimal 12 tahun" ditulis...',o:['u &gt; 12','u \u2264 12','u \u2265 12','u &lt; 12'],a:1,ex:'"Maksimal" berarti tidak boleh lebih \u2192 kurang dari atau sama dengan \u2192 u \u2264 12.'},
+{t:'konsep',q:'Jika kedua ruas pertidaksamaan DITAMBAH bilangan yang sama, arah simbolnya...',o:['berbalik','menjadi tanda "="','hilang','tetap'],a:3,ex:'Penjumlahan/pengurangan tidak mengubah arah: 3 &lt; 5 \u2192 3 + 2 &lt; 5 + 2 (5 &lt; 7). \u2714'},
+{t:'konsep',q:'Jika kedua ruas pertidaksamaan DIKALI bilangan NEGATIF, arah simbolnya...',o:['berbalik','tetap','menjadi tanda "="','tidak dapat dilakukan'],a:0,ex:'Kali/bagi bilangan negatif MEMBALIK arah: 2 &lt; 5 dikali (\u22121) menjadi \u22122 &gt; \u22125. Ini aturan emas PtsV!'},
+{t:'konsep',q:'Diketahui 2 &lt; 5. Jika kedua ruas dikalikan (\u22123), pernyataan yang benar adalah...',o:['\u22126 &lt; \u221215','\u22126 = \u221215','\u22126 &gt; \u221215','\u22126 \u2264 \u221215'],a:2,ex:'2 \u00d7 (\u22123) = \u22126 dan 5 \u00d7 (\u22123) = \u221215. Karena dikali bilangan negatif, arah berbalik: \u22126 &gt; \u221215.'},
+{t:'konsep',q:'Pada garis bilangan, penyelesaian x \u2265 3 ditandai dengan...',o:['titik kosong di 3, bayangan ke kiri','titik kosong di 3, bayangan ke kanan','titik penuh di 3, bayangan ke kiri','titik penuh di 3, bayangan ke kanan'],a:3,ex:'Simbol \u2265 memakai titik PENUH (angka 3 ikut) dan bayangan ke KANAN karena penyelesaiannya bilangan lebih besar dari 3.'},
+{t:'konsep',q:'Himpunan penyelesaian PtsV umumnya berbentuk...',o:['satu bilangan saja','selalu bilangan bulat','selalu bilangan positif','interval \u2014 banyak bilangan sekaligus'],a:3,ex:'Contoh: x &lt; 5 punya tak terhingga penyelesaian (4,99; 4; 3; 0; \u22122; ...). Berbeda dengan persamaan yang biasanya satu nilai.'},
+{t:'selesaikan',q:'HP dari x + 5 &lt; 12 adalah...',o:['x &gt; 7','x &lt; 17','x &lt; 7','x &gt; 17'],a:2,ex:'x &lt; 12 \u2212 5 \u2192 x &lt; 7. Cek x = 6: 11 &lt; 12 \u2714; x = 7: 12 &lt; 12 \u2717 (batas tidak ikut).'},
+{t:'selesaikan',q:'HP dari y \u2212 4 \u2265 6 adalah...',o:['y \u2265 2','y \u2265 10','y \u2264 10','y &gt; 24'],a:1,ex:'y \u2265 6 + 4 \u2192 y \u2265 10. Cek y = 10: 6 \u2265 6 \u2714 (batas ikut, titik penuh).'},
+{t:'selesaikan',q:'HP dari 3x \u2264 15 adalah...',o:['x \u2265 5','x \u2264 45','x &lt; 45','x \u2264 5'],a:3,ex:'Kedua ruas dibagi 3 (positif \u2192 arah tetap): x \u2264 5. Cek x = 5: 15 \u2264 15 \u2714.'},
+{t:'selesaikan',q:'HP dari x/4 &lt; 3 adalah...',o:['x &lt; 12','x &gt; 12','x &lt; 7','x &lt; 3'],a:0,ex:'Kedua ruas dikali 4 (positif \u2192 tetap): x &lt; 12. Cek x = 11: 2,75 &lt; 3 \u2714.'},
+{t:'selesaikan',q:'HP dari 2x + 5 \u2264 17 adalah...',o:['x \u2265 6','x \u2264 11','x \u2264 6','x &lt; 12'],a:2,ex:'2x \u2264 12 \u2192 x \u2264 6. Hati-hati: jangan berhenti di x \u2264 11, dan jangan lupa membagi 2.'},
+{t:'selesaikan',q:'HP dari 3x \u2212 2 &gt; 10 adalah...',o:['x &gt; 4','x &lt; 4','x &gt; 8','x &gt; 10/3'],a:0,ex:'3x &gt; 12 \u2192 x &gt; 4. (10/3 \u2248 3,33 adalah jebakan jika \u22122 tidak dipindahkan.)'},
+{t:'selesaikan',q:'HP dari 4x \u2212 3 &lt; 2x + 9 adalah...',o:['x &gt; 6','x &lt; 6','x &lt; 3','x &gt; 12'],a:1,ex:'4x \u2212 2x &lt; 9 + 3 \u2192 2x &lt; 12 \u2192 x &lt; 6. Cek x = 5: 17 &lt; 19 \u2714.'},
+{t:'selesaikan',q:'HP dari 2(x \u2212 3) \u2264 3x \u2212 8 adalah...',o:['x \u2264 2','x \u2265 10','x \u2265 2','x \u2264 10'],a:2,ex:'2x \u2212 6 \u2264 3x \u2212 8 \u2192 \u2212x \u2264 \u22122 \u2192 kali (\u22121), arah berbalik: x \u2265 2. Cek x = 2: \u22122 \u2264 \u22122 \u2714.'},
+{t:'selesaikan',q:'HP dari 4 \u2212 2x \u2265 6 adalah...',o:['x \u2265 \u22121','x \u2264 \u22121','x \u2265 1','x \u2264 1'],a:1,ex:'\u22122x \u2265 2 \u2192 dibagi (\u22122), bilangan negatif \u2192 arah BERBALIK: x \u2264 \u22121. Cek x = \u22121: 6 \u2265 6 \u2714; x = 0: 4 \u2265 6 \u2717.'},
+{t:'selesaikan',q:'HP dari 3(x + 2) &gt; 2x + 12 adalah...',o:['x &gt; 18','x &gt; 6','x &lt; 6','x &gt; 10'],a:1,ex:'3x + 6 &gt; 2x + 12 \u2192 x &gt; 6. Cek x = 7: 27 &gt; 26 \u2714.'},
+{t:'selesaikan',q:'\ud83d\udd25 HP dari <span class="fr"><span class="frt">2x + 1</span><span class="frb">3</span></span> \u2264 <span class="fr"><span class="frt">x \u2212 2</span><span class="frb">2</span></span> + 1 adalah...',o:['x \u2265 \u22122','x \u2264 2','x \u2265 2','x \u2264 \u22122'],a:3,ex:'Kalikan kedua ruas dengan 6: 2(2x + 1) \u2264 3(x \u2212 2) + 6 \u2192 4x + 2 \u2264 3x \u2192 x \u2264 \u22122. Cek x = \u22122: \u22121 \u2264 \u22121 \u2714. Arah tetap karena pengali 6 positif.'},
+{t:'selesaikan',q:'\ud83d\udd25 HP dari 3(x \u2212 4) &lt; 2(x \u2212 1) \u2212 5 adalah...',o:['x &gt; 5','x &lt; 7','x &lt; 5','x &gt; 19'],a:2,ex:'3x \u2212 12 &lt; 2x \u2212 2 \u2212 5 \u2192 3x \u2212 12 &lt; 2x \u2212 7 \u2192 x &lt; 5. Cek x = 4: 0 &lt; 1 \u2714; x = 5: 3 &lt; 3 \u2717 (batas tidak ikut).'},
+{t:'cerita',q:'Harga 1 buku Rp4.000. Uang Rara maksimal Rp20.000. Maksimal buku yang dapat dibeli Rara adalah...',o:['5 buku','4 buku','6 buku','20 buku'],a:0,ex:'Model: 4.000b \u2264 20.000 \u2192 b \u2264 5 \u2192 maksimal 5 buku. Cek: 5 \u00d7 4.000 = 20.000 \u2714 (tepat, karena "maksimal"); 6 \u00d7 4.000 = 24.000 \u2717.'},
+{t:'cerita',q:'Rata-rata 3 ulangan minimal 78. Dua nilai sudah diperoleh: 75 dan 77. Minimal nilai ulangan ketiga adalah...',o:['78','80','82','85'],a:2,ex:'Model: (75 + 77 + t)/3 \u2265 78 \u2192 152 + t \u2265 234 \u2192 t \u2265 82. Cek: (75 + 77 + 82)/3 = 78 \u2714.'},
+{t:'cerita',q:'Keliling persegi panjang maksimal 36 cm. Panjangnya 4 cm lebihnya dari lebarnya. Maksimal lebar persegi panjang itu adalah...',o:['6 cm','7 cm','8 cm','9 cm'],a:1,ex:'Lebar x: 2(x + x + 4) \u2264 36 \u2192 4x + 8 \u2264 36 \u2192 x \u2264 7 \u2192 maksimal 7 cm. Cek: 2(7 + 11) = 36 \u2714.'},
+{t:'cerita',q:'Jika 2x + 3 \u2265 11, bilangan bulat POSITIF terkecil yang memenuhi adalah...',o:['3','4','5','8'],a:1,ex:'2x \u2265 8 \u2192 x \u2265 4 \u2192 bilangan bulat positif terkecil = 4. Cek: 2(4) + 3 = 11 \u2265 11 \u2714; x = 3: 9 \u2265 11 \u2717.'},
+{t:'cerita',q:'Biaya servis motor Rp5.000 ditambah Rp7.000 per jam berikutnya. Pak Andi membawa maksimal Rp26.000. Maksimal lama servis adalah...',o:['3 jam','4 jam','5 jam','6 jam'],a:1,ex:'Model: 5.000 + 7.000(h \u2212 1) \u2264 26.000 \u2192 7.000h \u2264 28.000 \u2192 h \u2264 4. Cek h = 4: 5.000 + 21.000 = 26.000 \u2714.'},
+{t:'cerita',q:'Untuk memenangkan lomba, jumlah skor 3 babak minimal 100. Skor dua babak pertama: 45 dan 38. Minimal skor babak ketiga adalah...',o:['17','16','18','55'],a:0,ex:'Model: 45 + 38 + s \u2265 100 \u2192 83 + s \u2265 100 \u2192 s \u2265 17. Cek: 45 + 38 + 17 = 100 \u2714.'},
+{t:'cerita',q:'Suhu freezer \u22124\u00b0C dan naik 3\u00b0C setiap kali pintu dibuka. Agar suhu tetap KURANG DARI 5\u00b0C, maksimal pintu dibuka...',o:['1 kali','2 kali','3 kali','4 kali'],a:1,ex:'Model: \u22124 + 3n &lt; 5 \u2192 3n &lt; 9 \u2192 n &lt; 3 \u2192 maksimal 2 kali. Cek n = 2: 2\u00b0C &lt; 5 \u2714; n = 3: tepat 5\u00b0C, tidak kurang dari 5 \u2717.'},
+{t:'cerita',q:'Mobil menempuh 60 km dengan kecepatan rata-rata v km/jam. Agar tiba dalam waktu MAKSIMAL 1 jam, kecepatan minimal mobil adalah...',o:['50 km/jam','55 km/jam','60 km/jam','65 km/jam'],a:2,ex:'Model: 60/v \u2264 1 \u2192 60 \u2264 v (dikali v, positif) \u2192 v \u2265 60 \u2192 minimal 60 km/jam. Cek: 60 km dengan 60 km/jam = tepat 1 jam \u2714.'},
+{t:'cerita',q:'Uang Sinta KURANG DARI Rp30.000. Harga 1 onigiri Rp6.000. Maksimal onigiri yang dapat dibeli Sinta adalah...',o:['3 buah','5 buah','6 buah','4 buah'],a:3,ex:'Model: 6.000n &lt; 30.000 \u2192 n &lt; 5 \u2192 maksimal 4. Cek: 4 \u00d7 6.000 = 24.000 &lt; 30.000 \u2714; 5 \u00d7 6.000 = 30.000, tidak kurang dari 30.000 \u2717.'},
+{t:'cerita',q:'\ud83d\udd25 Harga 2 pensil dan 3 penghapus LEBIH DARI Rp13.000. Harga 1 penghapus Rp2.000. Jika harga 1 pensil p, maka...',o:['p &gt; Rp3.500','p &gt; Rp5.500','p &lt; Rp3.500','p &gt; Rp7.000'],a:0,ex:'Model: 2p + 3(2.000) &gt; 13.000 \u2192 2p &gt; 7.000 \u2192 p &gt; 3.500. Cek p = 3.600: 7.200 + 6.000 = 13.200 &gt; 13.000 \u2714; p = 3.500: tepat 13.000, tidak lebih \u2717.'}
+];
+
+/* ================= STATE KUIS ================= */
+var QKEY='ptsv_quiz_v1';
+var qz={start:false,done:false,ans:new Array(30).fill(null),rem:1200,extra:0,idx:0,timeUsed:0,auto:false};
+var timerId=null;
+function loadState(){try{var s=JSON.parse(lsGet(QKEY)||'null');return s&&typeof s==='object'?s:null;}catch(e){return null;}}
+function persist(){lsSet(QKEY,JSON.stringify(qz));}
+function answeredCount(s){return s.ans.filter(function(v){return v!==null;}).length;}
+function updateTimerUI(){
+  var t=fmt(qz.rem);
+  $('qTimer').textContent=t;
+  $('qTimer').classList.toggle('low',qz.rem<300);
+  if(qz.start&&!qz.done){$('topTimer').classList.remove('hidden');$('topTimer').textContent='\u23f1 '+t;}
+  else{$('topTimer').classList.add('hidden');}
+}
+function tick(){
+  if(!qz.start||qz.done)return;
+  qz.rem--;
+  if(qz.rem<=0){qz.rem=0;updateTimerUI();persist();endQuiz(true);return;}
+  updateTimerUI();persist();
+}
+function startTimer(){if(timerId)clearInterval(timerId);timerId=setInterval(tick,1000);}
+function renderQ(){
+  if(qz.done){
+    $('quizArea').classList.add('hidden');
+    $('quizPlaceholder').classList.remove('hidden');
+    $('quizPlaceholder').innerHTML='\u2705 Kuis sudah selesai. Lihat hasilnya di slide <b>\u201cHasil Kuis\u201d</b> (slide berikutnya).';
+    return;
+  }
+  $('quizArea').classList.remove('hidden');
+  $('quizPlaceholder').classList.add('hidden');
+  var item=QUIZ[qz.idx];
+  $('qTag').textContent=TAGS[item.t];
+  $('qNum').textContent='Soal '+(qz.idx+1)+' dari 30';
+  $('qText').innerHTML=item.q;
+  var opts=$('qOpts');opts.innerHTML='';
+  item.o.forEach(function(txt,i){
+    var b=document.createElement('button');
+    b.type='button';
+    b.className='opt'+(qz.ans[qz.idx]===i?' sel':'');
+    b.innerHTML='<b>'+'ABCD'[i]+'.</b> '+txt;
+    b.onclick=function(){qz.ans[qz.idx]=i;persist();renderQ();};
+    opts.appendChild(b);
+  });
+  $('qPrev').disabled=qz.idx===0;
+  $('qNext').textContent=qz.idx===29?'\u23f9 Akhiri Kuis':'Berikutnya \u2192';
+  var grid=$('qGrid');grid.innerHTML='';
+  QUIZ.forEach(function(_,i){
+    var d=document.createElement('button');
+    d.type='button';
+    d.className='qd'+(qz.ans[i]!==null?' ans':'')+(i===qz.idx?' cur':'');
+    d.textContent=i+1;
+    d.title='Soal '+(i+1)+(qz.ans[i]!==null?' \u2014 sudah dijawab':' \u2014 belum dijawab');
+    d.onclick=function(){qz.idx=i;renderQ();};
+    grid.appendChild(d);
+  });
+  $('qSummary').textContent='\ud83d\uddfa\ufe0f Peta Soal \u2014 terjawab '+answeredCount(qz)+'/30 (klik untuk membuka)';
+}
+function enterQuiz(navigate){
+  $('quizPlaceholder').classList.add('hidden');
+  $('quizArea').classList.remove('hidden');
+  startTimer();
+  updateTimerUI();
+  renderQ();
+  if(navigate)go(IDX_QUIZ);
+}
+function startQuiz(){
+  var saved=loadState();
+  var doStart=function(){
+    qz={start:true,done:false,ans:new Array(30).fill(null),rem:1200,extra:0,idx:0,timeUsed:0,auto:false};
+    persist();
+    enterQuiz(true);
+    toast('\u25b6 Kuis dimulai! Waktu 20:00. Semangat! \ud83d\udcaa');
+  };
+  if(saved&&saved.start&&!saved.done){confirmBox('Ada kuis tersimpan yang belum selesai. Memulai kuis baru akan menghapus simpanan itu. Lanjut mulai baru?',doStart);}
+  else{doStart();}
+}
+function resumeQuiz(){enterQuiz(true);toast('\u23e9 Kuis dilanjutkan. Tetap semangat! \ud83d\udcaa');}
+function endQuiz(auto){
+  if(!qz.start||qz.done)return;
+  if(timerId)clearInterval(timerId);
+  qz.done=true;qz.auto=!!auto;
+  qz.timeUsed=Math.max(0,(1200+qz.extra*60)-qz.rem);
+  persist();
+  updateTimerUI();
+  renderResults();
+  go(IDX_HASIL);
+  toast(auto?'\u23f0 Waktu habis! Kuis diakhiri otomatis.':'\u2705 Kuis diakhiri. Ini hasil kerjamu!');
+}
+function predicate(p){
+  if(p>=90)return['A','Luar biasa! Kamu menguasai PtsV \ud83c\udf1f','#10b981'];
+  if(p>=80)return['B','Bagus sekali! Terus berkembang \ud83c\udf89','#10b981'];
+  if(p>=70)return['C','Baik, masih bisa diasah \ud83d\udc4d','#f59e0b'];
+  if(p>=60)return['D','Cukup, ayo lebih gigih lagi \ud83d\udcaa','#f59e0b'];
+  return['E','Jangan menyerah \u2014 ulangi latihannya! \ud83d\udd25','#ef4444'];
+}
+function renderResults(){
+  var correct=0,wrong=0;
+  qz.ans.forEach(function(v,i){if(v===null)return;if(v===QUIZ[i].a)correct++;else wrong++;});
+  var blank=30-correct-wrong;
+  var pct=Math.round(correct/30*100);
+  var pred=predicate(pct);
+  var topics=[['Konsep PtsV',0,8],['Menyelesaikan PtsV',8,12],['Soal Cerita',20,10]];
+  var html='';
+  html+='<div class="card mb"><div class="scorewrap">';
+  html+='<div class="scorecircle" style="background:conic-gradient('+pred[2]+' '+pct+'%, #e2e8f0 0)"><div style="background:#fff;border-radius:50%;width:76%;height:76%;display:flex;flex-direction:column;align-items:center;justify-content:center"><span class="big" style="color:'+pred[2]+'">'+pct+'</span><span class="small" style="color:#64748b">SKOR /100</span></div></div>';
+  html+='<div class="statgrid">';
+  html+='<div class="stat"><b style="color:#10b981">'+correct+'</b><span>Benar</span></div>';
+  html+='<div class="stat"><b style="color:#ef4444">'+wrong+'</b><span>Salah</span></div>';
+  html+='<div class="stat"><b style="color:#94a3b8">'+blank+'</b><span>Tidak dijawab</span></div>';
+  html+='<div class="stat"><b>'+fmt(qz.timeUsed)+'</b><span>Waktu dipakai'+(qz.auto?' (waktu habis)':'')+'</span></div>';
+  html+='<div class="stat"><b>+'+qz.extra+' mnt</b><span>Menit ekstra dipakai</span></div>';
+  html+='<div class="stat"><b style="color:'+pred[2]+'">'+pred[0]+'</b><span>Predikat</span></div>';
+  html+='</div></div>';
+  html+='<p style="text-align:center;font-weight:700;font-size:1.05rem">'+pred[1]+'</p></div>';
+  html+='<div class="card mb"><h3>\ud83d\udcca Per mata materi</h3>';
+  topics.forEach(function(tp){
+    var c=0;for(var i=tp[1];i<tp[1]+tp[2];i++){if(qz.ans[i]===QUIZ[i].a)c++;}
+    var p2=Math.round(c/tp[2]*100);
+    html+='<div class="topicbar"><div class="lbl"><span>'+tp[0]+'</span><span>'+c+'/'+tp[2]+'</span></div><div class="bar"><i style="width:'+p2+'%"></i></div></div>';
+  });
+  html+='</div>';
+  html+='<h3 style="margin:4px 0 12px">\ud83d\udcdd Rincian per soal</h3>';
+  QUIZ.forEach(function(item,i){
+    var v=qz.ans[i];
+    var cls,klass,label;
+    if(v===null){cls='skip';klass='n';label='Tidak dijawab';}
+    else if(v===item.a){cls='good';klass='g';label='Benar';}
+    else{cls='bad';klass='r';label='Salah';}
+    html+='<div class="rev '+cls+'">';
+    html+='<span class="tagpill '+klass+'">'+label+'</span> <b>Soal '+(i+1)+'</b> <span style="color:#64748b;font-size:.8rem">\u2014 '+TAGS[item.t]+'</span>';
+    html+='<div class="rq">'+item.q+'</div>';
+    if(v===null){
+      html+='<div class="ra">Jawabanmu: <b>\u2014</b> &nbsp;|&nbsp; Kunci: <b class="ok">'+'ABCD'[item.a]+'. '+item.o[item.a]+'</b></div>';
+    }else{
+      var mine='<b class="'+(v===item.a?'ok':'no')+'">'+'ABCD'[v]+'. '+item.o[v]+'</b>';
+      html+='<div class="ra">Jawabanmu: '+mine+' &nbsp;|&nbsp; Kunci: <b class="ok">'+'ABCD'[item.a]+'. '+item.o[item.a]+'</b></div>';
+    }
+    html+='<details class="sol"><summary>\ud83d\udca1 Pembahasan</summary><div class="solbody"><p>'+item.ex+'</p></div></details>';
+    html+='</div>';
+  });
+  html+='<div class="ex-actions" style="justify-content:center;margin-top:8px"><button class="btn ghost" id="btnRedo" type="button">\ud83d\udd04 Ulangi Kuis</button><button class="btn primary" id="btnDownload" type="button">\u2b07\ufe0f Unduh Hasil (.txt)</button></div>';
+  $('hasilLock').classList.add('hidden');
+  var hb=$('hasilBody');
+  hb.classList.remove('hidden');
+  hb.innerHTML=html;
+  $('btnRedo').onclick=function(){confirmBox('Ulangi kuis dari awal? Hasil saat ini akan dihapus.',resetQuiz);};
+  $('btnDownload').onclick=downloadResults;
+}
+function downloadResults(){
+  var correct=0,wrong=0;
+  qz.ans.forEach(function(v,i){if(v===null)return;if(v===QUIZ[i].a)correct++;else wrong++;});
+  var blank=30-correct-wrong;
+  var pct=Math.round(correct/30*100);
+  var pred=predicate(pct);
+  var lines=[];
+  lines.push('HASIL KUIS \u2014 PERTIDAKSAMAAN LINEAR SATU VARIABEL');
+  lines.push('Tanggal: '+new Date().toLocaleString('id-ID'));
+  lines.push('Skor: '+pct+'/100  (Predikat '+pred[0]+' \u2014 '+pred[1]+')');
+  lines.push('Benar: '+correct+' | Salah: '+wrong+' | Tidak dijawab: '+blank);
+  lines.push('Waktu dipakai: '+fmt(qz.timeUsed)+' | Menit ekstra: +'+qz.extra);
+  lines.push('');
+  lines.push('RINCIAN PER SOAL:');
+  QUIZ.forEach(function(item,i){
+    var v=qz.ans[i];
+    var st=v===null?'TIDAK DIJAWAB':(v===item.a?'BENAR':'SALAH');
+    var mine=v===null?'-':plain('ABCD'[v]+'. '+item.o[v]);
+    lines.push((i+1)+'. ['+st+'] Jawabanmu: '+mine+' | Kunci: '+plain('ABCD'[item.a]+'. '+item.o[item.a]));
+    lines.push('   Soal: '+plain(item.q));
+    lines.push('   Pembahasan: '+plain(item.ex));
+  });
+  var blob=new Blob([lines.join('\n')],{type:'text/plain;charset=utf-8'});
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='hasil-kuis-ptsv.txt';
+  document.body.appendChild(a);a.click();a.remove();
+  toast('\u2b07\ufe0f Hasil diunduh sebagai hasil-kuis-ptsv.txt');
+}
+function resetQuiz(){
+  if(timerId)clearInterval(timerId);
+  qz={start:false,done:false,ans:new Array(30).fill(null),rem:1200,extra:0,idx:0,timeUsed:0,auto:false};
+  lsDel(QKEY);
+  $('topTimer').classList.add('hidden');
+  $('quizArea').classList.add('hidden');
+  $('quizPlaceholder').classList.remove('hidden');
+  $('quizPlaceholder').innerHTML=PH_ORIGINAL;
+  $('hasilBody').classList.add('hidden');
+  $('hasilBody').innerHTML='';
+  $('hasilLock').classList.remove('hidden');
+  updateIntro();
+  go(IDX_INTRO);
+  toast('\ud83d\udd04 Kuis direset. Siap mencoba lagi?');
+}
+function updateIntro(){
+  var saved=loadState();
+  if(saved&&saved.start&&!saved.done){
+    $('resumeInfo').innerHTML='\ud83d\udce6 Kuis tersimpan ditemukan: <b>'+answeredCount(saved)+'/30</b> soal terjawab, sisa waktu <b>'+fmt(saved.rem)+'</b>. Klik "Lanjutkan Kuis" untuk meneruskan.';
+    $('resumeInfo').classList.remove('hidden');
+    $('btnQuizResume').classList.remove('hidden');
+  }else{
+    $('resumeInfo').classList.add('hidden');
+    $('btnQuizResume').classList.add('hidden');
+  }
+  if(saved&&saved.done){$('btnQuizResult').classList.remove('hidden');}
+  else{$('btnQuizResult').classList.add('hidden');}
+}
+$('btnQuizStart').onclick=startQuiz;
+$('btnQuizResume').onclick=resumeQuiz;
+$('btnQuizResult').onclick=function(){renderResults();go(IDX_HASIL);};
+$('btnPlus').onclick=function(){
+  if(!qz.start||qz.done)return;
+  qz.rem+=60;qz.extra++;
+  persist();updateTimerUI();
+  toast('\u2795 +1 menit! Total tambahan: '+qz.extra+' menit. \u23f1 '+fmt(qz.rem));
+};
+$('btnSaveQ').onclick=function(){
+  if(!qz.start||qz.done)return;
+  persist();
+  toast('\ud83d\udcbe Jawaban tersimpan! ('+answeredCount(qz)+'/30 soal) \u2014 progres aman walau halaman ditutup.');
+};
+$('btnEnd').onclick=function(){if(!qz.start||qz.done)return;confirmBox('Akhiri kuis sekarang dan lihat hasilnya? Soal yang belum dijawab dihitung salah.',function(){endQuiz(false);});};
+$('qPrev').onclick=function(){if(qz.idx>0){qz.idx--;renderQ();}};
+$('qNext').onclick=function(){
+  if(qz.idx===29){confirmBox('Ini soal terakhir. Akhiri kuis dan lihat hasil?',function(){endQuiz(false);});}
+  else{qz.idx++;renderQ();}
+};
+$('topTimer').onclick=function(){go(IDX_QUIZ);};
+
+/* ================= REFLEKSI ================= */
+var RKEY='ptsv_refleksi_v1';
+var selMood=null;
+document.querySelectorAll('.mood').forEach(function(m){
+  m.onclick=function(){
+    document.querySelectorAll('.mood').forEach(function(x){x.classList.remove('sel');});
+    m.classList.add('sel');
+    selMood=m.dataset.mood;
+  };
+});
+$('btnSaveRef').onclick=function(){
+  var checks=[].slice.call(document.querySelectorAll('.refchk:checked')).map(function(c){return c.value;});
+  lsSet(RKEY,JSON.stringify({checks:checks,mood:selMood,text:$('refText').value}));
+  toast('\ud83d\udcbe Refleksi tersimpan di perangkatmu! \ud83c\udf1f');
+};
+(function loadRef(){
+  try{
+    var r=JSON.parse(lsGet(RKEY)||'null');
+    if(!r)return;
+    (r.checks||[]).forEach(function(v){
+      var c=document.querySelector('.refchk[value="'+v+'"]');
+      if(c)c.checked=true;
+    });
+    if(r.mood){selMood=r.mood;
+      document.querySelectorAll('.mood').forEach(function(m){if(m.dataset.mood===r.mood)m.classList.add('sel');});
+    }
+    if(r.text)$('refText').value=r.text;
+  }catch(e){}
+})();
+
+/* ================= INIT ================= */
+buildMenu();
+go(0);
+updateCounts();
+var saved=loadState();
+if(saved&&saved.start){
+  qz=saved;
+  qz.ans=(saved.ans&&saved.ans.length===30)?saved.ans:new Array(30).fill(null);
+}
+updateIntro();
+if(qz.start&&!qz.done){enterQuiz(false);}
+if(qz.done){renderResults();}
+})();
+</script>
+</body>
+</html>

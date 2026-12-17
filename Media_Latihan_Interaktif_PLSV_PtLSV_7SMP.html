@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Media Latihan Interaktif — PLSV &amp; PtLSV Kelas 7 SMP</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💎</text></svg>">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Comic Sans MS','Comic Neue','Segoe UI',system-ui,-apple-system,sans-serif;background:linear-gradient(160deg,#312e81 0%,#4f46e5 45%,#7c3aed 100%);min-height:100vh;color:#1e293b;-webkit-tap-highlight-color:transparent}
+.screen{max-width:880px;margin:0 auto;padding:clamp(12px,3vw,28px)}
+.hidden{display:none!important}
+.card{background:#fff;border-radius:22px;box-shadow:0 14px 44px rgba(0,0,0,.28);padding:clamp(18px,4vw,34px)}
+h1{color:#312e81;font-size:clamp(1.7rem,6vw,2.6rem);line-height:1.2;margin:6px 0 8px}
+.kicker{color:#6366f1;font-weight:800;letter-spacing:2px;font-size:clamp(.75rem,2.5vw,.9rem)}
+.sub{color:#64748b;font-weight:700;font-size:clamp(.9rem,2.8vw,1.02rem)}
+.cover{text-align:center}
+.cover-emoji{font-size:clamp(2rem,6vw,3rem)}
+.form-grid{display:grid;grid-template-columns:1fr;gap:14px;margin:20px 0;text-align:left}
+@media(min-width:640px){.form-grid{grid-template-columns:1fr 1fr;align-items:start}}
+.form-grid label.fld{display:flex;flex-direction:column;gap:6px;font-weight:800;color:#334155;font-size:.98rem}
+#inpName{width:100%;padding:13px 14px;border:3px solid #c7d2fe;border-radius:14px;font-size:1.05rem;font-family:inherit;font-weight:700;background:#f8fafc}
+input:focus{outline:none;border-color:#4f46e5;background:#fff}
+.tutor-box{background:#eff6ff;border:2px dashed #60a5fa;border-radius:14px;padding:12px 14px}
+.tutor-box>p{font-weight:800;color:#1d4ed8;font-size:.98rem;margin-bottom:8px}
+.tutor-box>p span{color:#64748b;font-weight:700;font-size:.85rem}
+.time-inputs{display:flex;gap:10px}
+.time-inputs label{flex:1;font-size:.85rem;font-weight:800;color:#475569;display:flex;flex-direction:column;gap:4px}
+.time-inputs input{width:100%;padding:10px 12px;border:3px solid #bfdbfe;border-radius:12px;font-size:1.05rem;font-family:inherit;font-weight:800;background:#fff}
+.rules{background:#f0fdf4;border:3px solid #86efac;border-radius:16px;padding:16px 18px;margin:4px 0 18px;text-align:left}
+.rules h2{color:#166534;font-size:1.15rem;margin-bottom:8px}
+.rules ol{padding-left:22px;display:grid;gap:7px;font-size:.97rem;line-height:1.55}
+.rules b{color:#166534}
+.err{color:#dc2626;font-weight:800;margin-bottom:10px;font-size:.95rem}
+.btn{border:none;border-radius:14px;padding:13px 20px;font-size:clamp(1rem,2.4vw,1.12rem);font-weight:800;cursor:pointer;font-family:inherit;box-shadow:0 4px 0 rgba(0,0,0,.18);transition:transform .08s}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+.btn-primary{background:#4f46e5;color:#fff}
+.btn-green{background:#22c55e;color:#fff}
+.btn-amber{background:#f59e0b;color:#fff}
+.btn-ghost{background:#e2e8f0;color:#334155}
+.big{width:100%;font-size:clamp(1.08rem,3vw,1.28rem);padding:16px}
+.credit{color:#c7d2fe;font-size:.82rem;text-align:center;margin-top:14px}
+.hud{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:10px 14px;position:sticky;top:0;z-index:100;background:rgba(23,20,68,.95);backdrop-filter:blur(6px);box-shadow:0 2px 12px rgba(0,0,0,.35)}
+.hud-left,.hud-right{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.chip{background:rgba(255,255,255,.14);color:#fff;border-radius:999px;padding:7px 13px;font-weight:800;font-size:.95rem;border:none;font-family:inherit;font-variant-numeric:tabular-nums}
+button.chip{cursor:pointer}
+#btnPlus{background:#16a34a}
+#btnPlus:disabled{opacity:.4;cursor:not-allowed}
+#hudTimer.warn{background:#d97706}
+#hudTimer.danger{background:#dc2626;animation:pulse 1s infinite}
+#hudDiamonds{background:rgba(253,224,71,.28);color:#fde047}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.45)}100%{transform:scale(1)}}
+.pop{animation:pop .5s}
+.fly-d{position:fixed;font-size:30px;z-index:500;transition:transform .75s cubic-bezier(.45,-.25,.65,1),opacity .75s;pointer-events:none}
+.banner{background:linear-gradient(135deg,#ef4444,#f97316);color:#fff;border-radius:16px;padding:14px 16px;margin:10px 0;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;box-shadow:0 8px 24px rgba(239,68,68,.35);font-size:.97rem;font-weight:700}
+.banner-actions{display:flex;gap:8px;flex-wrap:wrap}
+.banner .btn{padding:8px 14px;font-size:.9rem}
+.qtop{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.qbadge{background:#4f46e5;color:#fff;font-weight:900;border-radius:999px;padding:7px 16px;font-size:1rem}
+.qcat{color:#64748b;font-weight:700;font-size:.88rem}
+.pbar{height:10px;background:#e2e8f0;border-radius:999px;overflow:hidden}
+.pbar>div{height:100%;background:linear-gradient(90deg,#4f46e5,#a855f7);width:0%;transition:width .3s}
+.dots{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}
+.dot{width:32px;height:32px;border-radius:10px;background:#e2e8f0;color:#475569;font-weight:800;font-size:.8rem;border:none;cursor:pointer;font-family:inherit}
+.dot.cur{outline:3px solid #4f46e5}
+.dot.ok{background:#22c55e;color:#fff}
+.dot.bad{background:#ef4444;color:#fff}
+.qtext{font-size:clamp(1.05rem,2.6vw,1.25rem);line-height:1.7;margin:14px 0 16px;font-weight:700;color:#1e293b;white-space:pre-line}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opts.single{grid-template-columns:1fr}
+@media(max-width:560px){.opts,.opts.single{grid-template-columns:1fr}}
+.opt{display:flex;align-items:center;gap:12px;padding:12px 14px;border:3px solid #e2e8f0;border-radius:14px;background:#f8fafc;cursor:pointer;font-size:clamp(1rem,2.4vw,1.12rem);font-weight:800;text-align:left;width:100%;font-family:inherit;color:#1e293b;line-height:1.5}
+.opt .letter{width:34px;height:34px;flex:0 0 34px;border-radius:50%;background:#4f46e5;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900}
+.opt .letter.box{border-radius:9px;background:#94a3b8;font-size:1.15rem}
+.opt.sel{border-color:#4f46e5;background:#eef2ff}
+.opt.sel .letter.box{background:#4f46e5;color:#fff}
+.opt.ok{border-color:#22c55e;background:#f0fdf4}
+.opt.ok .letter{background:#22c55e}
+.opt.ok .letter.box{background:#22c55e}
+.opt.bad{border-color:#ef4444;background:#fef2f2}
+.opt.bad .letter{background:#ef4444}
+.opt.bad .letter.box{background:#ef4444}
+.opt.reveal{border-color:#22c55e;border-style:dashed;background:#f0fdf4}
+.opt.reveal .letter,.opt.reveal .letter.box{background:#22c55e;color:#fff}
+.opt:disabled{cursor:default}
+.opt:not(:disabled):hover{border-color:#a5b4fc}
+.feedback{margin-top:14px;padding:12px 16px;border-radius:14px;font-size:1.02rem;font-weight:700;line-height:1.5}
+.fb-ok{background:#f0fdf4;border:2px solid #22c55e;color:#166534}
+.fb-bad{background:#fef2f2;border:2px solid #ef4444;color:#991b1b}
+.pembahasan{margin-top:12px;background:#fffbeb;border:2px solid #f59e0b;border-radius:16px;padding:12px 16px}
+.pv-toggle{width:100%;text-align:left;background:none;border:none;font-family:inherit;font-weight:900;font-size:1.02rem;color:#92400e;cursor:pointer;padding:2px 0}
+.pv-math{background:#fef3c7;border-radius:10px;padding:9px 12px;margin:8px 0;font-size:1rem}
+.pv-steps{margin:4px 0 8px 22px;display:grid;gap:4px;font-size:.97rem;line-height:1.55}
+.pv-tip{font-size:.9rem;color:#92400e;background:#fef3c7;border-radius:10px;padding:8px 12px;margin-top:6px;font-weight:700}
+.qactions{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.qactions .btn{flex:1 1 150px}
+#btnFinish{margin-top:12px}
+.endlink{text-align:center;margin:14px 0}
+.endlink a{color:#c7d2fe;font-size:.9rem}
+.twrap{overflow-x:auto}
+table.recap{width:100%;border-collapse:collapse;min-width:560px;font-size:.92rem;margin-top:8px}
+.recap th{background:#1e3a8a;color:#fff;padding:9px 8px}
+.recap td{border-bottom:1px solid #e2e8f0;padding:8px;text-align:center;font-weight:700}
+.recap tr.ok td{background:#f0fdf4}
+.recap tr.bad td{background:#fef2f2}
+.recap tr.empty td{background:#fffbeb}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:16px 0}
+.stat{background:#f1f5f9;border-radius:16px;padding:14px 10px;text-align:center}
+.stat .v{font-size:clamp(1.25rem,4vw,1.7rem);font-weight:900;color:#4f46e5;line-height:1.2}
+.stat .l{font-size:.82rem;color:#64748b;font-weight:800;margin-top:4px}
+.hero{text-align:center}
+.hero .trophy{font-size:clamp(3rem,10vw,4.5rem)}
+.hero h2{font-size:clamp(1.4rem,5vw,2.1rem);color:#312e81;margin-top:4px}
+.tier{margin-top:10px;background:#eef2ff;color:#3730a3;border-radius:14px;padding:10px 14px;display:inline-block;font-weight:800;font-size:clamp(.95rem,2.8vw,1.08rem);line-height:1.5}
+.diamond-card{background:linear-gradient(135deg,#fbbf24,#f59e0b);border-radius:20px;padding:18px;color:#78350f;margin:8px 0;text-align:center;box-shadow:0 10px 30px rgba(245,158,11,.4)}
+.diamond-card h3{font-size:1.1rem;margin-bottom:10px}
+.d-row{display:flex;justify-content:space-between;background:rgba(255,255,255,.55);border-radius:12px;padding:9px 14px;margin:6px 0;font-weight:800;font-size:.98rem}
+.d-total{font-size:clamp(2.1rem,8vw,3rem);font-weight:900;margin:8px 0 4px;text-shadow:0 2px 0 rgba(255,255,255,.5)}
+.d-note{font-size:.88rem;font-weight:700;background:rgba(255,255,255,.5);border-radius:10px;padding:8px 12px;margin-top:8px;line-height:1.5}
+.sec-title{margin:20px 0 6px;color:#312e81;font-size:1.15rem}
+.kesimpulan{margin-top:16px}
+.kesimpulan h2{color:#312e81;font-size:clamp(1.1rem,3.4vw,1.35rem);margin-bottom:10px}
+.kesimpulan p{line-height:1.7;margin:8px 0;font-size:.98rem}
+.golden{margin:10px 0 10px 22px;display:grid;gap:8px;font-size:.98rem;line-height:1.6}
+.golden b{color:#4f46e5}
+.example{background:#eef2ff;border-left:6px solid #4f46e5;border-radius:12px;padding:12px 16px;margin:12px 0;font-size:1rem;line-height:1.8;font-weight:700}
+.tipsbox{background:#f0fdf4;border-left:6px solid #22c55e;border-radius:12px;padding:12px 16px;margin:12px 0;font-size:.96rem;line-height:1.7}
+.endbtns{margin-top:16px}
+.overlay{position:fixed;inset:0;background:rgba(15,23,42,.65);z-index:600;display:flex;align-items:center;justify-content:center;padding:16px}
+.overlay .card{max-width:430px;width:100%;text-align:center}
+.overlay h3{color:#312e81;margin-bottom:8px;font-size:1.15rem}
+.overlay p{line-height:1.6;color:#475569;font-weight:600;font-size:.95rem}
+.overlay .row{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:300}
+.conf{position:absolute;top:-20px;display:block;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(108vh) rotate(680deg)}}
+</style>
+</head>
+<body>
+
+<!-- ============ COVER ============ -->
+<section id="scrCover" class="screen">
+  <div class="card cover">
+    <div class="cover-emoji">💎⚖️✖️➖🎮</div>
+    <p class="kicker">MATEMATIKA • KELAS VII SMP / MTS</p>
+    <h1>Latihan PLSV dan PtLSV</h1>
+    <p class="sub">Persamaan &amp; Pertidaksamaan Linear Satu Variabel • 20 soal pilihan ganda • Dapatkan diamond sebanyak mungkin! 💎</p>
+
+    <div class="form-grid">
+      <label class="fld">👤 Nama Siswa
+        <input id="inpName" type="text" placeholder="Tulis namamu di sini..." autocomplete="off">
+      </label>
+      <div class="tutor-box">
+        <p>🧑‍🏫 Pengaturan Waktu <span>(diisi tutor sebelum latihan)</span></p>
+        <div class="time-inputs">
+          <label>Menit <input id="inpMin" type="number" min="0" max="180" value="20" inputmode="numeric"></label>
+          <label>Detik <input id="inpSec" type="number" min="0" max="59" value="0" inputmode="numeric"></label>
+        </div>
+      </div>
+    </div>
+
+    <div class="rules">
+      <h2>📜 Aturan Bermain</h2>
+      <ol>
+        <li>Isi <b>namamu</b>, pastikan tutor sudah mengatur <b>waktu latihan</b>, lalu tekan <b>MULAI</b>. Timer langsung berjalan!</li>
+        <li>Pilih jawaban <b>a, b, c, atau d</b> pada setiap soal, lalu tekan tombol <b>✅ Cek Jawaban</b>.</li>
+        <li>Soal terdiri dari <b>4 bagian</b>: A (menentukan nilai x dari PLSV), B (himpunan penyelesaian PtLSV), C (bentuk pecahan), dan D (soal cerita).</li>
+        <li>Setiap jawaban <b>benar</b> kamu mendapat <b>1 💎 diamond</b>, dan <b>📖 pembahasan</b> terbuka untuk belajar.</li>
+        <li>Selesaikan <b>seluruh 20 soal</b> sebelum waktu habis → diamond-mu jadi <b>2× lipat</b>! Benar <b>semua</b> dan tepat waktu → <b>3× lipat</b>! (maksimal <b>60 💎</b>)</li>
+        <li>Tombol <b>⏱ +15 detik</b> hanya bisa dipakai <b>3 kali</b> — gunakan dengan bijak!</li>
+        <li>Ingat: jika kedua ruas pertidaksamaan <b>dikali/dibagi bilangan negatif</b>, tanda pertidaksamaan <b>terbalik</b>!</li>
+      </ol>
+    </div>
+
+    <p id="coverErr" class="err hidden"></p>
+    <button id="btnStart" class="btn btn-green big">▶️ MULAI BERMAIN!</button>
+  </div>
+  <p class="credit">Sumber soal: Latihan Soal PLSV dan PtLSV Kelas 7 SMP (Bagian A–D, 20 soal pilihan ganda beserta kunci jawaban &amp; pembahasan)</p>
+</section>
+
+<!-- ============ QUIZ ============ -->
+<section id="scrQuiz" class="hidden">
+  <div class="hud">
+    <div class="hud-left">
+      <span class="chip" id="hudName">👤 Siswa</span>
+      <span class="chip" id="hudProg">Soal 1/20</span>
+    </div>
+    <div class="hud-right">
+      <span class="chip" id="hudDiamonds">💎 0</span>
+      <span class="chip" id="hudTimer">⏱ 20:00</span>
+      <button class="chip" id="btnPlus">⏱ +15 dtk (3)</button>
+      <button class="chip" id="btnMute" title="Suara nyala/mati">🔊</button>
+    </div>
+  </div>
+  <div class="screen">
+    <div id="bannerTimeUp" class="banner hidden">
+      <div>⏰ <b>Waktu habis!</b> Bonus 2×/3× hilang — kamu masih bisa lanjut untuk diamond biasa.</div>
+      <div class="banner-actions">
+        <button id="bPlus" class="btn btn-green">⏱ +15 dtk</button>
+        <button id="bEnd" class="btn btn-amber">🏁 Lihat Hasil</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="qtop">
+        <span class="qbadge" id="qNum">Soal 1</span>
+        <span class="qcat" id="qCat">Bagian A • PLSV</span>
+      </div>
+      <div class="pbar"><div id="pbarFill"></div></div>
+      <div class="dots" id="dots"></div>
+      <p class="qtext" id="qText"></p>
+      <div class="opts" id="opts"></div>
+      <div id="feedback" class="feedback hidden"></div>
+      <div id="pembahasan" class="pembahasan hidden"></div>
+      <div class="qactions">
+        <button id="btnPrev" class="btn btn-ghost">⬅ Sebelumnya</button>
+        <button id="btnCheck" class="btn btn-primary" disabled>✅ Cek Jawaban</button>
+        <button id="btnNext" class="btn btn-green" disabled>Selanjutnya ➡</button>
+      </div>
+      <button id="btnFinish" class="btn btn-amber big hidden">🏁 SELESAI — Lihat Hasil &amp; Diamondku!</button>
+    </div>
+    <p class="endlink"><a href="#" id="lnkEnd">Akhiri latihan sekarang</a></p>
+  </div>
+</section>
+
+<!-- ============ RESULTS ============ -->
+<section id="scrResult" class="screen hidden"></section>
+
+<!-- Modal akhiri -->
+<div id="modalEnd" class="overlay hidden">
+  <div class="card">
+    <h3>⚠️ Akhiri latihan sekarang?</h3>
+    <p>Soal yang belum dijawab akan dianggap salah, dan bonus diamond 2×/3× tidak akan didapat.</p>
+    <div class="row">
+      <button id="mCancel" class="btn btn-ghost">Lanjut Kerjakan</button>
+      <button id="mYes" class="btn btn-amber">Ya, Akhiri</button>
+    </div>
+  </div>
+</div>
+
+<div id="confetti" class="confetti hidden"></div>
+
+<script>
+/* ===== DATA SOAL (dari PDF: Latihan Soal PLSV dan PtLSV Kelas 7 SMP — 20 soal PG) ===== */
+const QUESTIONS = [
+/* ===== BAGIAN A: MENENTUKAN NILAI x DARI PLSV (1-5) ===== */
+{type:"pg", cat:"Bagian A • Menentukan Nilai x dari PLSV",
+ q:"Nilai x yang memenuhi persamaan 3x − 7 = 14 adalah ....",
+ opts:["5","6","7","8"], ans:2,
+ math:"Kunci: (c) 7 — 3x − 7 = 14 → 3x = 14 + 7 → 3x = 21 → x = 21/3 = 7.",
+ steps:["Pindahkan −7 ke ruas kanan (tandanya berubah): 3x = 14 + 7 = 21.","Bagi kedua ruas dengan 3: x = 21/3 = 7.","Jadi, nilai x yang memenuhi adalah 7."]},
+{type:"pg", cat:"Bagian A • Menentukan Nilai x dari PLSV",
+ q:"Penyelesaian dari persamaan 5x + 4 = 2x + 19 adalah ....",
+ opts:["x = 3","x = 4","x = 5","x = 6"], ans:2,
+ math:"Kunci: (c) x = 5 — 5x + 4 = 2x + 19 → 3x = 15 → x = 5.",
+ steps:["Kumpulkan variabel di ruas kiri, konstanta di ruas kanan: 5x − 2x = 19 − 4.","Sederhanakan: 3x = 15.","Bagi kedua ruas dengan 3: x = 5."]},
+{type:"pg", cat:"Bagian A • Menentukan Nilai x dari PLSV",
+ q:"Jika 4(2x − 3) = 20, maka nilai x yang tepat adalah ....",
+ opts:["2","3","4","5"], ans:2,
+ math:"Kunci: (c) 4 — 4(2x − 3) = 20 → 8x − 12 = 20 → 8x = 32 → x = 4.",
+ steps:["Buka tanda kurung terlebih dahulu: 8x − 12 = 20.","Pindahkan −12: 8x = 20 + 12 = 32.","Bagi kedua ruas dengan 8: x = 4."]},
+{type:"pg", cat:"Bagian A • Menentukan Nilai x dari PLSV",
+ q:"Diketahui persamaan 2(3x − 1) − 3(x + 2) = 10. Nilai x yang memenuhi adalah ....",
+ opts:["4","5","6","7"], ans:2,
+ math:"Kunci: (c) 6 — 2(3x − 1) − 3(x + 2) = 10 → 6x − 2 − 3x − 6 = 10 → 3x − 8 = 10 → 3x = 18 → x = 6.",
+ steps:["Buka kedua tanda kurung: 6x − 2 − 3x − 6 = 10.","Gabungkan suku sejenis: 3x − 8 = 10.","Pindahkan −8: 3x = 18, lalu bagi dengan 3: x = 6."]},
+{type:"pg", cat:"Bagian A • Menentukan Nilai x dari PLSV",
+ q:"Nilai x yang memenuhi persamaan 9 − 2(x + 1) = 3x − 13 adalah ....",
+ opts:["2","3","4","5"], ans:2,
+ math:"Kunci: (c) 4 — 9 − 2(x + 1) = 3x − 13 → 7 − 2x = 3x − 13 → 20 = 5x → x = 4.",
+ steps:["Buka tanda kurung: 9 − 2x − 2 = 3x − 13, sehingga 7 − 2x = 3x − 13.","Kumpulkan variabel dan konstanta: 7 + 13 = 3x + 2x, sehingga 20 = 5x.","Bagi kedua ruas dengan 5: x = 4."]},
+/* ===== BAGIAN B: HIMPUNAN PENYELESAIAN PtLSV (6-10) ===== */
+{type:"pg", cat:"Bagian B • Himpunan Penyelesaian PtLSV",
+ q:"Himpunan penyelesaian dari pertidaksamaan 2x + 5 < 13 untuk x bilangan asli adalah ....",
+ opts:["{1, 2, 3}","{1, 2, 3, 4}","{0, 1, 2, 3}","{4, 5, 6, …}"], ans:0,
+ math:"Kunci: (a) {1, 2, 3} — 2x + 5 < 13 → 2x < 8 → x < 4; x bilangan asli.",
+ steps:["Selesaikan pertidaksamaannya: 2x < 13 − 5 = 8, sehingga x < 4.","Karena x bilangan asli (mulai dari 1), bilangan yang memenuhi adalah 1, 2, dan 3.","Jadi, himpunan penyelesaiannya adalah {1, 2, 3}."]},
+{type:"pg", cat:"Bagian B • Himpunan Penyelesaian PtLSV",
+ q:"Jika x bilangan bulat, himpunan penyelesaian dari 4x − 3 ≥ 2x + 5 adalah ....",
+ opts:["{5, 6, 7, …}","{4, 5, 6, …}","{…, 2, 3, 4}","{…, 1, 2, 3}"], ans:1,
+ math:"Kunci: (b) {4, 5, 6, …} — 4x − 3 ≥ 2x + 5 → 2x ≥ 8 → x ≥ 4; x bilangan bulat.",
+ steps:["Kumpulkan variabel di kiri, konstanta di kanan: 4x − 2x ≥ 5 + 3, sehingga 2x ≥ 8.","Bagi kedua ruas dengan 2: x ≥ 4 (tanda tidak berubah karena pembaginya positif).","Karena x bilangan bulat, himpunan penyelesaiannya adalah {4, 5, 6, …}."]},
+{type:"pg", cat:"Bagian B • Himpunan Penyelesaian PtLSV",
+ q:"Himpunan penyelesaian dari pertidaksamaan −3x + 7 > 1 dengan x bilangan cacah adalah ....",
+ opts:["{0, 1, 2}","{0, 1}","{2, 3, 4, …}","{3, 4, 5, …}"], ans:1,
+ math:"Kunci: (b) {0, 1} — −3x + 7 > 1 → −3x > −6 → x < 2; x bilangan cacah.",
+ steps:["Pindahkan +7: −3x > 1 − 7 = −6.","Bagi kedua ruas dengan −3; karena pembaginya negatif, tanda > terbalik menjadi <: x < 2.","Karena x bilangan cacah (mulai dari 0), himpunan penyelesaiannya adalah {0, 1}."]},
+{type:"pg", cat:"Bagian B • Himpunan Penyelesaian PtLSV",
+ q:"Penyelesaian dari pertidaksamaan 3(x − 2) ≤ 5x + 4 untuk x bilangan real adalah ....",
+ opts:["x ≤ −5","x ≥ −5","x ≤ 5","x ≥ 5"], ans:1,
+ math:"Kunci: (b) x ≥ −5 — 3(x − 2) ≤ 5x + 4 → −2x ≤ 10 → x ≥ −5.",
+ steps:["Buka tanda kurung: 3x − 6 ≤ 5x + 4.","Kumpulkan variabel: 3x − 5x ≤ 4 + 6, sehingga −2x ≤ 10.","Bagi kedua ruas dengan −2; tanda ≤ terbalik menjadi ≥: x ≥ −5."]},
+{type:"pg", cat:"Bagian B • Himpunan Penyelesaian PtLSV",
+ q:"Himpunan penyelesaian dari 5 − 2(x − 3) < 15 dengan x bilangan bulat adalah ....",
+ opts:["{…, −4, −3}","{…, −3, −2}","{−2, −1, 0, …}","{−1, 0, 1, …}"], ans:3,
+ math:"Kunci: (d) {−1, 0, 1, …} — 5 − 2(x − 3) < 15 → 11 − 2x < 15 → −2x < 4 → x > −2.",
+ steps:["Buka tanda kurung: 5 − 2x + 6 < 15, sehingga 11 − 2x < 15.","Kumpulkan: −2x < 15 − 11 = 4.","Bagi kedua ruas dengan −2; tanda < terbalik menjadi >: x > −2. Karena x bilangan bulat, himpunan penyelesaiannya adalah {−1, 0, 1, …}."]},
+/* ===== BAGIAN C: BENTUK PECAHAN (11-15) ===== */
+{type:"pg", cat:"Bagian C • PLSV & PtLSV Bentuk Pecahan",
+ q:"Nilai x yang memenuhi persamaan (2x − 1)/3 = 5 adalah ....",
+ opts:["6","7","8","9"], ans:2,
+ math:"Kunci: (c) 8 — (2x − 1)/3 = 5 → 2x − 1 = 15 → 2x = 16 → x = 8.",
+ steps:["Kalikan kedua ruas dengan 3 agar ruas kiri bebas pecahan: 2x − 1 = 15.","Pindahkan −1: 2x = 16.","Bagi kedua ruas dengan 2: x = 8."]},
+{type:"pg", cat:"Bagian C • PLSV & PtLSV Bentuk Pecahan",
+ q:"Penyelesaian dari persamaan (1/2)x + 3 = (3/4)x − 1 adalah ....",
+ opts:["x = 8","x = 12","x = 14","x = 16"], ans:3,
+ math:"Kunci: (d) x = 16 — kalikan ruas dengan 4: 2x + 12 = 3x − 4 → x = 16.",
+ steps:["Kalikan kedua ruas dengan KPK dari 2 dan 4, yaitu 4: 2x + 12 = 3x − 4.","Kumpulkan variabel dan konstanta: 12 + 4 = 3x − 2x, sehingga 16 = x.","Jadi, penyelesaiannya adalah x = 16."]},
+{type:"pg", cat:"Bagian C • PLSV & PtLSV Bentuk Pecahan",
+ q:"Nilai x yang memenuhi persamaan (x + 2)/4 = (2x − 1)/6 adalah ....",
+ opts:["6","8","10","12"], ans:1,
+ math:"Kunci: (b) 8 — kalikan ruas dengan 12: 3(x + 2) = 2(2x − 1) → 3x + 6 = 4x − 2 → x = 8.",
+ steps:["Kalikan kedua ruas dengan KPK dari 4 dan 6, yaitu 12: 3(x + 2) = 2(2x − 1).","Buka tanda kurung: 3x + 6 = 4x − 2.","Kumpulkan: 6 + 2 = 4x − 3x, sehingga x = 8."]},
+{type:"pg", cat:"Bagian C • PLSV & PtLSV Bentuk Pecahan",
+ q:"Penyelesaian dari pertidaksamaan (3x + 1)/2 > (x + 5)/3 untuk x bilangan real adalah ....",
+ opts:["x > 1","x < 1","x > 2","x < 2"], ans:0,
+ math:"Kunci: (a) x > 1 — kalikan ruas dengan 6: 3(3x + 1) > 2(x + 5) → 7x > 7 → x > 1.",
+ steps:["Kalikan kedua ruas dengan KPK dari 2 dan 3, yaitu 6: 3(3x + 1) > 2(x + 5).","Buka tanda kurung: 9x + 3 > 2x + 10.","Kumpulkan: 9x − 2x > 10 − 3, sehingga 7x > 7, lalu bagi dengan 7: x > 1."]},
+{type:"pg", cat:"Bagian C • PLSV & PtLSV Bentuk Pecahan",
+ q:"Himpunan penyelesaian dari pertidaksamaan (2/3)(x − 1) ≤ (1/2)(x + 2) dengan x bilangan cacah adalah ....",
+ opts:["{0, 1, 2, …, 9}","{0, 1, 2, …, 10}","{1, 2, 3, …, 10}","{10, 11, 12, …}"], ans:1,
+ math:"Kunci: (b) {0, 1, 2, …, 10} — kalikan ruas dengan 6: 4(x − 1) ≤ 3(x + 2) → x ≤ 10; x cacah.",
+ steps:["Kalikan kedua ruas dengan KPK dari 3 dan 2, yaitu 6: 4(x − 1) ≤ 3(x + 2).","Buka tanda kurung: 4x − 4 ≤ 3x + 6.","Kumpulkan: 4x − 3x ≤ 6 + 4, sehingga x ≤ 10. Karena x bilangan cacah, himpunan penyelesaiannya adalah {0, 1, 2, …, 10}."]},
+/* ===== BAGIAN D: SOAL CERITA (16-20) ===== */
+{type:"pg", cat:"Bagian D • Soal Cerita PLSV & PtLSV",
+ q:"Jumlah tiga bilangan genap berurutan adalah 72. Bilangan terbesar dari ketiga bilangan tersebut adalah ....",
+ opts:["22","24","26","28"], ans:2,
+ math:"Kunci: (c) 26 — x + (x + 2) + (x + 4) = 72 → 3x + 6 = 72 → x = 22; terbesar = x + 4 = 26.",
+ steps:["Misalkan tiga bilangan genap berurutan adalah x, x + 2, dan x + 4.","Jumlahnya: x + (x + 2) + (x + 4) = 72 → 3x + 6 = 72 → 3x = 66 → x = 22.","Bilangan terbesar adalah x + 4 = 22 + 4 = 26."]},
+{type:"pg", cat:"Bagian D • Soal Cerita PLSV & PtLSV",
+ q:"Sebuah persegi panjang memiliki ukuran panjang (3x + 2) cm dan lebar (2x − 1) cm. Jika keliling persegi panjang tersebut 42 cm, maka panjang persegi panjang tersebut adalah ....",
+ opts:["7 cm","12 cm","14 cm","16 cm"], ans:2,
+ math:"Kunci: (c) 14 cm — 2(p + l) = 42 → (3x + 2) + (2x − 1) = 21 → 5x = 20 → x = 4; panjang = 3(4) + 2 = 14.",
+ steps:["Keliling persegi panjang: 2(p + l) = 42, sehingga p + l = 21.","Substitusikan: (3x + 2) + (2x − 1) = 21 → 5x + 1 = 21 → 5x = 20 → x = 4.","Panjang persegi panjang = 3(4) + 2 = 14 cm."]},
+{type:"pg", cat:"Bagian D • Soal Cerita PLSV & PtLSV",
+ q:"Umur ayah saat ini 3 kali umur Rina. Jika 6 tahun yang akan datang jumlah umur mereka adalah 60 tahun, maka umur Rina saat ini adalah ....",
+ opts:["12 tahun","14 tahun","15 tahun","18 tahun"], ans:0,
+ math:"Kunci: (a) 12 tahun — (x + 6) + (3x + 6) = 60 → 4x + 12 = 60 → x = 12.",
+ steps:["Misalkan umur Rina saat ini = x, maka umur ayah saat ini = 3x.","6 tahun mendatang umur masing-masing bertambah 6: (x + 6) + (3x + 6) = 60.","Sederhanakan: 4x + 12 = 60 → 4x = 48 → x = 12. Jadi, umur Rina saat ini 12 tahun."]},
+{type:"pg", cat:"Bagian D • Soal Cerita PLSV & PtLSV",
+ q:"Sebuah mobil pengangkut barang memiliki daya angkut maksimal 800 kg. Berat sopir dan kernet adalah 130 kg. Mobil tersebut akan mengangkut beberapa kotak barang yang masing-masing beratnya 25 kg. Banyaknya kotak maksimal yang dapat diangkut dalam sekali jalan adalah ....",
+ opts:["25 kotak","26 kotak","27 kotak","28 kotak"], ans:1,
+ math:"Kunci: (b) 26 kotak — 130 + 25x ≤ 800 → 25x ≤ 670 → x ≤ 26,8 → maksimal 26 kotak.",
+ steps:["Misalkan banyak kotak = x. Model pertidaksamaan: 130 + 25x ≤ 800.","Selesaikan: 25x ≤ 800 − 130 = 670, sehingga x ≤ 670/25 = 26,8.","Karena banyak kotak harus bilangan bulat, maksimal kotak yang diangkut adalah 26."]},
+{type:"pg", cat:"Bagian D • Soal Cerita PLSV & PtLSV",
+ q:"Taman sekolah berbentuk segitiga dengan panjang sisi-sisinya berturut-turut x meter, (x + 3) meter, dan (2x − 1) meter. Jika keliling taman tersebut tidak lebih dari 30 meter, maka nilai x maksimum yang mungkin adalah ....",
+ opts:["6 meter","7 meter","8 meter","9 meter"], ans:1,
+ math:"Kunci: (b) 7 meter — x + (x + 3) + (2x − 1) ≤ 30 → 4x + 2 ≤ 30 → x ≤ 7.",
+ steps:["Keliling segitiga tidak lebih dari 30: x + (x + 3) + (2x − 1) ≤ 30.","Sederhanakan: 4x + 2 ≤ 30.","Selesaikan: 4x ≤ 28 → x ≤ 7. Jadi, nilai x maksimum yang mungkin adalah 7 meter."]}
+];
+
+/* ===== STATE & LOGIKA PERMAINAN ===== */
+const $ = s => document.querySelector(s);
+const LETTERS = "abcd";
+const TOTAL = QUESTIONS.length;
+const S = {name:"", totalSec:1200, remain:1200, endTs:0, startTs:0, timerId:null,
+  cur:0, answers:[], checked:new Array(TOTAL).fill(false),
+  correct:new Array(TOTAL).fill(false), qTimes:new Array(TOTAL).fill(0),
+  diamonds:0, plusUses:3, timeUp:false, finished:false, muted:false};
+let segStart = null;
+
+/* ---------- util ---------- */
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function fmt(sec){const m=Math.floor(sec/60),s=sec%60;return m+":"+String(s).padStart(2,"0");}
+function fmtDur(sec){sec=Math.round(sec);const m=Math.floor(sec/60),s=sec%60;return m>0?m+" m "+s+" dtk":s+" dtk";}
+function allChecked(){return S.checked.every(Boolean);}
+function fmtList(arr){return "Pernyataan "+arr.map(i=>i+1).join(", ");}
+function fmtAns(Q,a){
+  if(Q.type==="pg") return "("+LETTERS[a]+") "+Q.opts[a];
+  return fmtList([...a].sort((x,y)=>x-y));
+}
+function resetAnswers(){S.answers=QUESTIONS.map(Q=>Q.type==="pgk"?[]:null);}
+
+/* ---------- suara ---------- */
+let AC=null;
+function beep(f,d,t,g,when){
+  if(S.muted) return;
+  try{
+    AC = AC || new (window.AudioContext||window.webkitAudioContext)();
+    const o=AC.createOscillator(),v=AC.createGain();
+    o.type=t||"sine"; o.frequency.value=f;
+    o.connect(v); v.connect(AC.destination);
+    const st=AC.currentTime+(when||0);
+    v.gain.setValueAtTime(g||0.07,st);
+    v.gain.exponentialRampToValueAtTime(0.0001,st+d);
+    o.start(st); o.stop(st+d);
+  }catch(e){}
+}
+function sndClick(){beep(620,0.05,"triangle",0.04);}
+function sndCorrect(){beep(523,0.12);beep(659,0.12,"sine",0.07,0.1);beep(784,0.2,"sine",0.07,0.2);}
+function sndWrong(){beep(200,0.3,"square",0.05);}
+function sndTimeUp(){beep(440,0.25,"square",0.06);beep(330,0.3,"square",0.06,0.25);beep(220,0.4,"square",0.06,0.5);}
+function sndFinish(){[523,659,784,1047].forEach((f,i)=>beep(f,0.18,"sine",0.08,i*0.15));}
+
+/* ---------- animasi diamond ---------- */
+function flyDiamonds(n){
+  n=n||5;
+  const c=$("#hudDiamonds"), cr=c.getBoundingClientRect();
+  for(let i=0;i<n;i++){
+    const d=document.createElement("span");
+    d.className="fly-d"; d.textContent="💎";
+    document.body.appendChild(d);
+    const sx=window.innerWidth/2+(Math.random()*180-90), sy=window.innerHeight*0.55;
+    d.style.left=sx+"px"; d.style.top=sy+"px";
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      d.style.transform="translate("+(cr.left+cr.width/2-sx)+"px,"+(cr.top+cr.height/2-sy)+"px) scale(.45)";
+      d.style.opacity="0";
+    }));
+    setTimeout(()=>d.remove(),900);
+  }
+  setTimeout(()=>{c.classList.remove("pop"); void c.offsetWidth; c.classList.add("pop");},650);
+}
+function confetti(n){
+  const c=$("#confetti"); c.classList.remove("hidden"); c.innerHTML="";
+  const colors=["#fbbf24","#f472b6","#4ade80","#60a5fa","#a78bfa","#f87171","#fde047"];
+  for(let i=0;i<n;i++){
+    const s=document.createElement("i"); s.className="conf";
+    s.style.left=Math.random()*100+"vw";
+    s.style.background=colors[i%colors.length];
+    s.style.width=s.style.height=(6+Math.random()*8)+"px";
+    if(Math.random()<0.4) s.style.borderRadius="50%";
+    s.style.animationDuration=(2.4+Math.random()*2.2)+"s";
+    s.style.animationDelay=(Math.random()*1.2)+"s";
+    c.appendChild(s);
+  }
+  setTimeout(()=>{c.classList.add("hidden"); c.innerHTML="";},6500);
+}
+
+/* ---------- timer ---------- */
+function tick(){
+  const r=Math.max(0,Math.round((S.endTs-Date.now())/1000));
+  S.remain=r;
+  const t=$("#hudTimer");
+  t.textContent="⏱ "+fmt(r);
+  t.classList.toggle("warn", r>60 && r<=Math.max(30,S.totalSec*0.25));
+  t.classList.toggle("danger", r<=60);
+  if(r>60) t.classList.remove("warn");
+  if(r<=0){
+    if(!S.timeUp){
+      S.timeUp=true;
+      $("#bannerTimeUp").classList.remove("hidden");
+      sndTimeUp();
+    }
+  } else if(S.timeUp){
+    S.timeUp=false;
+    $("#bannerTimeUp").classList.add("hidden");
+  }
+}
+function startTimer(){
+  S.endTs=Date.now()+S.totalSec*1000;
+  S.startTs=Date.now();
+  S.timerId=setInterval(tick,250);
+  tick();
+}
+function updatePlusChip(){
+  $("#btnPlus").textContent="⏱ +15 dtk ("+S.plusUses+")";
+  $("#btnPlus").disabled=S.plusUses<=0;
+  const bp=$("#bPlus");
+  if(bp){bp.textContent="⏱ +15 dtk ("+S.plusUses+")"; bp.disabled=S.plusUses<=0;}
+}
+function addTime(){
+  if(S.plusUses<=0) return;
+  S.plusUses--;
+  S.endTs+=15000;
+  S.timeUp=false;
+  $("#bannerTimeUp").classList.add("hidden");
+  updatePlusChip();
+  const t=$("#hudTimer");
+  t.classList.remove("pop"); void t.offsetWidth; t.classList.add("pop");
+  sndClick(); tick();
+}
+
+/* ---------- waktu per soal ---------- */
+function startSeg(){ if(!S.checked[S.cur]) segStart=Date.now(); }
+function stopSeg(){
+  if(segStart!=null && !S.checked[S.cur]){
+    S.qTimes[S.cur]+=(Date.now()-segStart)/1000;
+    segStart=null;
+  }
+}
+
+/* ---------- navigasi ---------- */
+function firstUnchecked(){const i=S.checked.indexOf(false);return i===-1?TOTAL:i;}
+function goto(i){
+  if(i<0||i>=TOTAL) return;
+  stopSeg(); S.cur=i; renderQuestion(); startSeg();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+/* ---------- render soal ---------- */
+function renderQuestion(){
+  const Q=QUESTIONS[S.cur], checked=S.checked[S.cur];
+  $("#qNum").textContent="Soal "+(S.cur+1);
+  $("#hudProg").textContent="Soal "+(S.cur+1)+"/"+TOTAL;
+  $("#hudDiamonds").textContent="💎 "+S.diamonds;
+  $("#qCat").textContent = Q.cat;
+  $("#qText").textContent=Q.q;
+  const oe=$("#opts");
+  oe.className = Q.type==="pgk" ? "opts single" : "opts";
+  oe.innerHTML="";
+  Q.opts.forEach((txt,i)=>{
+    const b=document.createElement("button");
+    const isSel = Q.type==="pgk" ? S.answers[S.cur].includes(i) : S.answers[S.cur]===i;
+    let cls="opt";
+    if(!checked && isSel) cls+=" sel";
+    if(checked && Q.type==="pg"){
+      if(i===Q.ans) cls+=" ok";
+      if(S.answers[S.cur]===i && i!==Q.ans) cls+=" bad";
+    }
+    if(checked && Q.type==="pgk"){
+      const inKey=Q.ans.includes(i);
+      if(inKey) cls+= isSel ? " ok" : " reveal";
+      else if(isSel) cls+=" bad";
+    }
+    b.className=cls;
+    let inner;
+    if(Q.type==="pg"){
+      inner='<span class="letter">'+LETTERS[i]+'</span><span>'+esc(txt)+'</span>';
+    }else{
+      const showCheck = isSel || (checked && Q.ans.includes(i));
+      inner='<span class="letter box">'+(showCheck?"✓":"")+'</span><span>'+esc(txt)+'</span>';
+    }
+    b.innerHTML=inner;
+    b.disabled=checked;
+    b.onclick=()=>pick(i);
+    oe.appendChild(b);
+  });
+  const fb=$("#feedback"), pv=$("#pembahasan");
+  if(checked){
+    const ok=S.correct[S.cur];
+    fb.className="feedback "+(ok?"fb-ok":"fb-bad");
+    if(Q.type==="pg"){
+      fb.innerHTML= ok
+        ? "🎉 <b>Benar!</b> Hebat, kamu mendapat +1 💎 diamond!"
+        : "❌ <b>Belum tepat.</b> Jawaban yang benar: <b>"+esc(fmtAns(Q,Q.ans))+"</b>";
+    }else{
+      fb.innerHTML= ok
+        ? "🎉 <b>Benar!</b> Semua centanganmu tepat — kamu mendapat +1 💎 diamond!"
+        : "❌ <b>Belum tepat.</b> Jawaban yang benar: <b>"+esc(fmtAns(Q,Q.ans))+"</b> (periksa kembali kotak berupa garis putus-putus hijau)";
+    }
+    fb.classList.remove("hidden");
+    pv.innerHTML='<button class="pv-toggle" id="pvT">📖 Pembahasan ▾</button>'+
+      '<div id="pvB"><p class="pv-math">✏️ <b>'+esc(Q.math)+'</b></p>'+
+      '<ol class="pv-steps">'+Q.steps.map(s=>"<li>"+s+"</li>").join("")+"</ol>"+
+      '<p class="pv-tip">💡 Ingat: buka kurung dulu, pindahkan suku dengan menanda berlawanan, dan jika kedua ruas dibagi bilangan negatif maka tanda pertidaksamaan terbalik!</p></div>';
+    pv.classList.remove("hidden");
+    $("#pvT").onclick=()=>{
+      const b=$("#pvB");
+      b.classList.toggle("hidden");
+      $("#pvT").textContent=b.classList.contains("hidden")?"📖 Pembahasan ▸":"📖 Pembahasan ▾";
+    };
+  } else {
+    fb.className="feedback hidden"; fb.innerHTML="";
+    pv.className="pembahasan hidden"; pv.innerHTML="";
+  }
+  $("#btnPrev").disabled = S.cur===0;
+  const hasSel = Q.type==="pgk" ? S.answers[S.cur].length>0 : S.answers[S.cur]!=null;
+  $("#btnCheck").disabled = checked || !hasSel;
+  $("#btnCheck").textContent = checked ? "✔ Sudah Dicek" : "✅ Cek Jawaban";
+  $("#btnNext").disabled = !checked;
+  $("#btnNext").textContent = S.cur===TOTAL-1 ? "🏁 Lihat Hasil" : "Selanjutnya ➡";
+  $("#btnFinish").classList.toggle("hidden", !allChecked());
+  const cnt=S.checked.filter(Boolean).length;
+  $("#pbarFill").style.width=(cnt/TOTAL*100)+"%";
+  document.querySelectorAll(".dot").forEach((d,idx)=>{
+    d.className="dot"+(idx===S.cur?" cur":"")+(S.checked[idx]?(S.correct[idx]?" ok":" bad"):"");
+  });
+}
+function pick(i){
+  if(S.checked[S.cur]) return;
+  const Q=QUESTIONS[S.cur];
+  if(Q.type==="pgk"){
+    const a=S.answers[S.cur];
+    const pos=a.indexOf(i);
+    if(pos===-1) a.push(i); else a.splice(pos,1);
+  } else {
+    S.answers[S.cur]=i;
+  }
+  sndClick();
+  renderQuestion();
+}
+function doCheck(){
+  if(S.checked[S.cur]) return;
+  const Q=QUESTIONS[S.cur];
+  const hasSel = Q.type==="pgk" ? S.answers[S.cur].length>0 : S.answers[S.cur]!=null;
+  if(!hasSel) return;
+  if(segStart!=null){S.qTimes[S.cur]+=(Date.now()-segStart)/1000; segStart=null;}
+  S.checked[S.cur]=true;
+  let ok;
+  if(Q.type==="pgk"){
+    const sel=[...S.answers[S.cur]].sort((x,y)=>x-y);
+    const key=[...Q.ans].sort((x,y)=>x-y);
+    ok = sel.length===key.length && sel.every((v,j)=>v===key[j]);
+  } else {
+    ok = S.answers[S.cur]===Q.ans;
+  }
+  S.correct[S.cur]=ok;
+  if(ok){
+    S.diamonds++;
+    $("#hudDiamonds").textContent="💎 "+S.diamonds;
+    flyDiamonds(); sndCorrect();
+  } else { sndWrong(); }
+  renderQuestion();
+}
+
+/* ---------- hasil ---------- */
+function finish(){
+  if(S.finished) return;
+  S.finished=true;
+  stopSeg(); clearInterval(S.timerId);
+  const remain=Math.max(0,Math.round((S.endTs-Date.now())/1000));
+  const elapsed=Math.round((Date.now()-S.startTs)/1000);
+  const ac=allChecked();
+  const allCorrect=ac&&S.correct.every(Boolean);
+  const inTime=ac&&remain>0;
+  const mult=inTime?(allCorrect?3:2):1;
+  const total=S.diamonds*mult;
+  sndFinish();
+  renderResults({remain:remain,elapsed:elapsed,allChecked:ac,allCorrect:allCorrect,inTime:inTime,mult:mult,total:total});
+  $("#scrQuiz").classList.add("hidden");
+  $("#scrResult").classList.remove("hidden");
+  window.scrollTo(0,0);
+  if(mult>=2) confetti(mult===3?150:90);
+}
+function renderResults(R){
+  const name=esc(S.name);
+  const nCorrect=S.correct.filter(Boolean).length;
+  const nChecked=S.checked.filter(Boolean).length;
+  const nWrong=nChecked-nCorrect;
+  const nEmpty=TOTAL-nChecked;
+  let sum=0; S.qTimes.forEach((t,i)=>{if(S.checked[i]) sum+=t;});
+  const avg=nChecked?sum/nChecked:0;
+  let tier,multNote;
+  if(R.mult===3){
+    tier="🌟🌟🌟 LUAR BIASA! Semua soal benar dan tepat waktu — diamond-mu 3× lipat!";
+    multNote="Kamu menyelesaikan seluruh "+TOTAL+" soal dengan benar sebelum waktu habis. Sesuai aturan bermain, perolehan diamond-mu dilipatgandakan menjadi 3× lipat!";
+  } else if(R.mult===2){
+    tier="🌟🌟 HEBAT! Kamu menyelesaikan semua soal tepat waktu — diamond-mu 2× lipat!";
+    multNote="Kamu menyelesaikan seluruh "+TOTAL+" soal sebelum waktu habis, tetapi belum semuanya benar. Perolehan diamond-mu dilipatgandakan menjadi 2× lipat!";
+  } else if(R.allChecked){
+    tier="🌟 BAGUS! Kamu menyelesaikan semua soal. Coba lebih cepat untuk meraih bonus 2×/3×!";
+    multNote="Bonus kelipatan hanya diberikan jika seluruh soal diselesaikan sebelum waktu habis. Waktu sudah habis saat latihan diakhiri, jadi bonus tidak didapat. Tetap semangat berlatih!";
+  } else {
+    tier="💪 SEMANGAT! Ayo jawab semua soal sebelum waktu habis untuk meraih bonus diamond.";
+    multNote="Bonus 2×/3× hanya diberikan jika seluruh "+TOTAL+" soal diselesaikan sebelum waktu yang ditentukan habis. Jawaban benar tetap menghasilkan diamond biasa.";
+  }
+  const rows=QUESTIONS.map((Q,i)=>{
+    let jwb="—",hasil="⏳ Belum",cls="empty",wk="—";
+    if(S.checked[i]){
+      jwb=fmtAns(Q,S.answers[i]);
+      hasil=S.correct[i]?"✅ Benar":"❌ Salah";
+      cls=S.correct[i]?"ok":"bad";
+      wk=S.qTimes[i].toFixed(1).replace(".",",")+" dtk";
+    }
+    return '<tr class="'+cls+'"><td>'+(i+1)+'</td><td>'+esc(jwb)+'</td><td>'+esc(fmtAns(Q,Q.ans))+'</td><td>'+hasil+'</td><td>'+wk+'</td></tr>';
+  }).join("");
+  $("#scrResult").innerHTML=
+  '<div class="card">'+
+    '<div class="hero">'+
+      '<div class="trophy">🏆</div>'+
+      '<h2>Latihan Selesai — '+name+'!</h2>'+
+      '<div class="tier">'+tier+'</div>'+
+    '</div>'+
+    '<div class="stats">'+
+      '<div class="stat"><div class="v" style="color:#16a34a">'+nCorrect+'</div><div class="l">✅ Jawaban Benar</div></div>'+
+      '<div class="stat"><div class="v" style="color:#dc2626">'+nWrong+'</div><div class="l">❌ Jawaban Salah</div></div>'+
+      (nEmpty?'<div class="stat"><div class="v" style="color:#d97706">'+nEmpty+'</div><div class="l">⏳ Belum Dijawab</div></div>':"")+
+      '<div class="stat"><div class="v">'+fmtDur(R.elapsed)+'</div><div class="l">⏱ Total Waktu</div></div>'+
+      '<div class="stat"><div class="v">'+(nChecked?avg.toFixed(1).replace(".",",")+" dtk":"—")+'</div><div class="l">📊 Rata-rata Waktu per Soal</div></div>'+
+      '<div class="stat"><div class="v">'+(R.remain>0?fmt(R.remain):"0:00")+'</div><div class="l">'+(R.remain>0?"⏳ Sisa Waktu":"⏰ Waktu Habis")+'</div></div>'+
+    '</div>'+
+    '<div class="diamond-card">'+
+      '<h3>💎 Perolehan Diamond</h3>'+
+      '<div class="d-row"><span>Jawaban benar</span><b>'+S.diamonds+' 💎</b></div>'+
+      '<div class="d-row"><span>Kelipatan bonus</span><b>× '+R.mult+'</b></div>'+
+      '<div class="d-total">'+R.total+' 💎</div>'+
+      '<p class="d-note">'+multNote+'</p>'+
+    '</div>'+
+    '<h3 class="sec-title">📋 Hasil Pengerjaan Siswa</h3>'+
+    '<div class="twrap"><table class="recap"><thead><tr><th>No</th><th>Jawabanmu</th><th>Kunci</th><th>Hasil</th><th>Waktu Pengerjaan</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
+  '</div>'+
+  '<div class="card kesimpulan">'+
+    '<h2>📘 Kesimpulan Materi: PLSV dan PtLSV</h2>'+
+    '<p><b>Persamaan Linear Satu Variabel (PLSV)</b> adalah kalimat terbuka yang memuat tepat satu variabel berpangkat satu dan tanda sama dengan (=), misalnya 3x − 7 = 14. <b>Pertidaksamaan Linear Satu Variabel (PtLSV)</b> serupa, tetapi menggunakan tanda &lt;, &gt;, ≤, atau ≥, misalnya 2x + 5 &lt; 13, sehingga penyelesaiannya berupa himpunan banyak nilai, bukan satu nilai tunggal.</p>'+
+    '<ol class="golden">'+
+      '<li><b>Sifat persamaan:</b> kedua ruas boleh dijumlah, dikurang, dikali, atau dibagi dengan bilangan yang sama tanpa mengubah kesamaan nilainya.</li>'+
+      '<li><b>Langkah menyelesaikan PLSV:</b> buka tanda kurung terlebih dahulu, kumpulkan semua variabel di satu ruas dan semua konstanta di ruas lain (pindahkan suku dengan menanda berlawanan), lalu bagi kedua ruas dengan koefisien variabel.</li>'+
+      '<li><b>Menyederhanakan bentuk pecahan:</b> kalikan kedua ruas dengan <b>KPK semua penyebut</b>, contoh KPK dari 2 dan 4 adalah 4, sehingga persamaan menjadi bebas pecahan.</li>'+
+      '<li><b>Sifat penting PtLSV:</b> jika kedua ruas dikali atau dibagi <b>bilangan negatif</b>, tanda pertidaksamaan <b>terbalik</b> (contoh: −3x &gt; −6 dibagi −3 menjadi x &lt; 2, bukan x &gt; 2).</li>'+
+      '<li><b>Himpunan penyelesaian bergantung daerah asal x:</b> bilangan <b>asli</b> mulai dari 1, <b>cacah</b> mulai dari 0, <b>bulat</b> mencakup negatif dan positif, sedangkan <b>real</b> ditulis dalam bentuk pertidaksamaan seperti x ≥ −5.</li>'+
+      '<li><b>Soal cerita:</b> misalkan besaran yang dicari dengan variabel x, terjemahkan kalimat menjadi model PLSV/PtLSV, selesaikan, lalu tafsirkan kembali hasilnya ke konteks soal (contoh: x ≤ 26,8 berarti maksimal 26 kotak karena banyak kotak harus bulat).</li>'+
+    '</ol>'+
+    '<div class="example">✏️ <b>Contoh pembalikan tanda (Soal No. 8):</b><br>−3x + 7 &gt; 1<br>−3x &gt; 1 − 7 → −3x &gt; −6<br>Bagi kedua ruas dengan −3, tanda &gt; terbalik menjadi &lt;:<br>x &lt; 2 → HP = {0, 1} untuk x bilangan cacah</div>'+
+    '<div class="tipsbox"><b>💡 Tips mengerjakan soal PLSV dan PtLSV:</b> tuliskan langkah pengerjaan setiap ruas secara berurutan, periksa kembali jawabanmu dengan <b>substitusi</b> (masukkan nilai x ke persamaan awal dan pastikan kedua ruas sama), dan berhati-hatilah saat berjumpa bilangan negatif agar tanda pertidaksamaan tidak lupa dibalik. Dengan terbiasa menuliskan langkah dan memeriksa jawaban, PLSV dan PtLSV akan terasa mudah! 💪</div>'+
+  '</div>'+
+  '<div class="endbtns"><button class="btn btn-primary big" onclick="location.reload()">🔄 Ulangi Latihan</button></div>';
+}
+
+/* ---------- inisialisasi & event ---------- */
+function init(){
+  resetAnswers();
+  const dc=$("#dots"); dc.innerHTML="";
+  QUESTIONS.forEach((_,i)=>{
+    const d=document.createElement("button");
+    d.className="dot"; d.textContent=i+1;
+    d.title="Soal "+(i+1);
+    d.onclick=()=>{ if(i<=firstUnchecked()) goto(i); };
+    dc.appendChild(d);
+  });
+  renderQuestion(); startTimer(); startSeg();
+}
+function showCoverErr(msg){
+  const e=$("#coverErr");
+  if(msg){e.textContent=msg; e.classList.remove("hidden");}
+  else e.classList.add("hidden");
+}
+$("#btnStart").addEventListener("click",()=>{
+  const name=$("#inpName").value.trim();
+  const m=parseInt($("#inpMin").value,10)||0;
+  const s=parseInt($("#inpSec").value,10)||0;
+  let total=m*60+s;
+  if(!name){showCoverErr("Isi dulu namamu, ya! 😊"); return;}
+  if(total<30){showCoverErr("Waktu latihan minimal 30 detik. Pastikan kolom waktu sudah diisi tutor."); return;}
+  total=Math.min(total,10800);
+  showCoverErr("");
+  S.name=name; S.totalSec=total; S.remain=total;
+  $("#hudName").textContent="👤 "+name;
+  $("#hudTimer").textContent="⏱ "+fmt(total);
+  updatePlusChip();
+  init();
+  $("#scrCover").classList.add("hidden");
+  $("#scrQuiz").classList.remove("hidden");
+  window.scrollTo(0,0);
+});
+$("#inpName").addEventListener("keydown",e=>{if(e.key==="Enter") $("#btnStart").click();});
+$("#inpSec").addEventListener("keydown",e=>{if(e.key==="Enter") $("#btnStart").click();});
+$("#inpMin").addEventListener("keydown",e=>{if(e.key==="Enter") $("#btnStart").click();});
+$("#btnPrev").addEventListener("click",()=>{sndClick(); goto(S.cur-1);});
+$("#btnNext").addEventListener("click",()=>{
+  if(!S.checked[S.cur]) return;
+  if(S.cur===TOTAL-1) finish(); else {sndClick(); goto(S.cur+1);}
+});
+$("#btnCheck").addEventListener("click",doCheck);
+$("#btnFinish").addEventListener("click",finish);
+$("#btnPlus").addEventListener("click",addTime);
+$("#bPlus").addEventListener("click",addTime);
+$("#bEnd").addEventListener("click",finish);
+$("#btnMute").addEventListener("click",()=>{
+  S.muted=!S.muted;
+  $("#btnMute").textContent=S.muted?"🔇":"🔊";
+});
+$("#lnkEnd").addEventListener("click",e=>{e.preventDefault(); $("#modalEnd").classList.remove("hidden");});
+$("#mCancel").addEventListener("click",()=>$("#modalEnd").classList.add("hidden"));
+$("#mYes").addEventListener("click",()=>{$("#modalEnd").classList.add("hidden"); finish();});
+
+</script>
+</body>
+</html>
